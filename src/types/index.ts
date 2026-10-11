@@ -1,162 +1,120 @@
-export type UserRole = 'admin' | 'operator' | 'viewer';
+export type UserRole = 'Operator' | 'Admin' | 'Viewer';
 
 export interface UserProfile {
-  uid: string;
-  displayName: string;
-  email: string;
+  username: string;
   role: UserRole;
-  createdAt: string;
-  lastLoginAt: string;
+  display_name: string;
+  token?: string;
 }
 
-export type CameraStatus = 'online' | 'offline' | 'maintenance' | 'degraded';
-export type CameraType = 'traffic' | 'surveillance' | 'ptz' | 'perimeter' | 'dome';
+export type EventCategory =
+  | 'UNWANTED_PHYSICAL_CONTACT'
+  | 'BLOCKING_OR_FOLLOWING'
+  | 'PHYSICAL_ALTERCATION'
+  | 'VISIBLE_DISTRESS_RESPONSE'
+  | 'NO_EVENT_DETECTED';
 
-export interface Camera {
-  cameraId: string;
-  name: string;
-  locationLabel: string;
-  latitude: number;
-  longitude: number;
-  cameraType: CameraType;
-  status: CameraStatus;
-  isSimulated?: boolean;
-  streamUrl?: string;
-  lastActivity: string;
-  createdAt: string;
-  updatedAt: string;
-}
+export type IncidentStatus =
+  | 'PENDING_REVIEW'
+  | 'VERIFIED'
+  | 'ESCALATED'
+  | 'DISMISSED'
+  | 'CLOSED';
 
-export type EventCategory = 
-  | 'crowd_density'
-  | 'perimeter_breach'
-  | 'unattended_object'
-  | 'motion_anomaly'
-  | 'hazard_detected'
-  | 'distress_signal';
-
-export type DetectionSource = 'demo' | 'model' | 'operator';
-
-export type VerificationStatus = 
-  | 'pending_review' 
-  | 'verified' 
-  | 'dismissed' 
-  | 'further_review_needed';
-
-export type ResponseStatus = 
-  | 'idle' 
-  | 'escalated' 
-  | 'simulated_dispatched' 
-  | 'closed';
+export type IncidentSource = 'UPLOADED_VIDEO_AI_ANALYSIS' | 'MANUAL_DEMO_EVENT';
 
 export type ReviewPriority = 'low' | 'medium' | 'high';
 
-export type AIAnalysisStatus = 'not_requested' | 'analyzing' | 'completed' | 'failed';
-
-export interface AISummary {
-  summary: string;
-  observedActivity: string[];
-  uncertainties: string[];
-  reviewPriority: ReviewPriority;
-  requiresHumanReview: boolean;
-  modelUsed?: string;
-  generatedAt?: string;
-}
-
 export interface Incident {
-  incidentId: string;
-  cameraId: string;
-  cameraName?: string;
-  locationLabel?: string;
-  latitude?: number;
-  longitude?: number;
-  eventType: EventCategory;
-  eventTimestamp: string;
-  detectionSource: DetectionSource;
-  verificationStatus: VerificationStatus;
-  responseStatus: ResponseStatus;
-  reviewPriority: ReviewPriority;
-  evidenceReference?: string;
-  aiSummary?: AISummary;
-  aiAnalysisStatus: AIAnalysisStatus;
-  operatorNotes?: string;
-  isSimulated: boolean;
-  createdAt: string;
-  updatedAt: string;
+  id: string;
+  source: IncidentSource;
+  video_id?: string | null;
+  camera_id: string;
+  registered_camera_location: string;
+  latitude: number;
+  longitude: number;
+  event_category: EventCategory;
+  start_seconds: number;
+  end_seconds: number;
+  description: string;
+  people_involved_count: number;
+  visible_distress_cues: string[];
+  confidence: number;
+  uncertainty_notes: string;
+  recommended_review_priority: ReviewPriority;
+  evidence_clip_path?: string | null;
+  thumbnail_paths: string[];
+  face_blur_applied: boolean;
+  status: IncidentStatus;
+  dismiss_reason?: string | null;
+  escalation_notes?: string | null;
+  alarm_approved: boolean;
+  alarm_approved_at?: string | null;
+  alarm_approved_by?: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
-export type MediaType = 'video/mp4' | 'image/jpeg' | 'image/png';
-export type ProcessingStatus = 'pending' | 'processing' | 'ready' | 'error';
+export type VideoAnalysisStatus =
+  | 'UPLOADED'
+  | 'PROCESSING'
+  | 'ANALYSING'
+  | 'COMPLETED'
+  | 'FAILED'
+  | 'BLOCKED';
 
-export interface Evidence {
-  evidenceId: string;
-  incidentId: string;
-  cameraId: string;
-  storageReference: string;
-  mediaType: MediaType;
-  processingStatus: ProcessingStatus;
-  isSimulated: boolean;
-  mediaUrl: string;
-  thumbnailUrl?: string;
-  durationSeconds?: number;
-  fileSizeBytes?: number;
-  fps?: number;
-  resolution?: string;
-  extractedFrames?: string[];
-  createdAt: string;
+export interface VideoRecord {
+  id: string;
+  original_filename: string;
+  stored_path: string;
+  normalized_path?: string | null;
+  duration_seconds?: number | null;
+  file_size_bytes: number;
+  camera_id: string;
+  camera_location: string;
+  latitude: number;
+  longitude: number;
+  face_blur_requested: boolean;
+  analysis_status: VideoAnalysisStatus;
+  overall_summary?: string | null;
+  limitations?: string | null;
+  error_message?: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
-export type AuditAction = 
-  | 'auth.login'
-  | 'auth.logout'
-  | 'incident.created'
-  | 'incident.reviewed'
-  | 'incident.verified'
-  | 'incident.dismissed'
-  | 'incident.escalated'
-  | 'incident.closed'
-  | 'incident.simulated_response'
-  | 'camera.created'
-  | 'camera.updated'
-  | 'camera.deleted'
-  | 'ai.summary_requested'
-  | 'system.demo_seed'
-  | 'system.demo_reset';
+export interface Camera {
+  id: string;
+  name: string;
+  location_label: string;
+  latitude: number;
+  longitude: number;
+  status: string;
+  is_demo: boolean;
+}
 
-export interface AuditLog {
-  auditId: string;
-  actorId: string;
-  actorName: string;
-  actorEmail: string;
-  action: AuditAction;
-  entityType: 'incident' | 'camera' | 'evidence' | 'system' | 'auth';
-  entityId: string;
+export interface AuditLogEntry {
+  id: string;
+  user_id: string;
+  user_role: string;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  outcome: string;
+  details?: Record<string, any>;
+  created_at: string;
+}
+
+export interface SystemHealth {
+  status: string;
+  backend: string;
+  database: string;
+  gemini_configured: boolean;
+  gemini_model: string;
+  storage: string;
+  camera_mode: string;
+  limitations_notice: string;
+  evidence_disclaimer: string;
+  alarm_notice: string;
   timestamp: string;
-  outcome: 'success' | 'failure' | 'rejected';
-  reason?: string;
-  metadata?: Record<string, unknown>;
-}
-
-export interface SystemHealthStatus {
-  service: string;
-  displayName: string;
-  status: 'connected' | 'not_configured' | 'degraded' | 'error';
-  lastCheckTime: string;
-  message: string;
-  setupGuideUrl?: string;
-}
-
-export interface DashboardSummary {
-  registeredCameras: number;
-  onlineCameras: number;
-  pendingReview: number;
-  incidentsVerified: number;
-  recentIncidents: Incident[];
-  cameraStatusCounts: {
-    online: number;
-    offline: number;
-    maintenance: number;
-    degraded: number;
-  };
-  eventCategoryCounts: Record<EventCategory, number>;
 }

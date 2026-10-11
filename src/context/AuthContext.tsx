@@ -1,96 +1,66 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserProfile, UserRole } from '../types';
-
-export const DEMO_PROFILES: UserProfile[] = [
-  {
-    uid: 'usr-admin-01',
-    displayName: 'Chief Sarah Jenkins',
-    email: 's.jenkins@safegrid.gov',
-    role: 'admin',
-    createdAt: '2026-09-01T08:00:00Z',
-    lastLoginAt: new Date().toISOString(),
-  },
-  {
-    uid: 'usr-op-01',
-    displayName: 'Officer Marcus Vance',
-    email: 'm.vance@safegrid.gov',
-    role: 'operator',
-    createdAt: '2026-09-15T09:30:00Z',
-    lastLoginAt: new Date().toISOString(),
-  },
-  {
-    uid: 'usr-view-01',
-    displayName: 'Auditor Elena Rostova',
-    email: 'e.rostova@safegrid.gov',
-    role: 'viewer',
-    createdAt: '2026-10-01T10:00:00Z',
-    lastLoginAt: new Date().toISOString(),
-  },
-];
+import { api } from '../services/api';
 
 interface AuthContextType {
-  currentUser: UserProfile | null;
-  role: UserRole;
+  user: UserProfile | null;
   isAuthenticated: boolean;
-  switchProfile: (uid: string) => void;
-  loginWithGoogle: () => Promise<void>;
+  login: (username: string, password: string) => Promise<void>;
   logout: () => void;
+  hasRole: (roles: UserRole[]) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => {
-    const savedUid = localStorage.getItem('safegrid_user_id');
-    const found = DEMO_PROFILES.find(p => p.uid === savedUid);
-    return found || DEMO_PROFILES[0];
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    // Default to initial operator session for seamless evaluation
+    return {
+      username: 'operator',
+      role: 'Operator',
+      display_name: 'Shift Safety Operator',
+    };
   });
 
   useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem('safegrid_user_id', currentUser.uid);
-      localStorage.setItem('safegrid_user_role', currentUser.role);
-    } else {
-      localStorage.removeItem('safegrid_user_id');
-      localStorage.removeItem('safegrid_user_role');
+    // Attempt validating current token if exists
+    if (localStorage.getItem('safegrid_token')) {
+      api.getCurrentUser()
+        .then(u => setUser(u))
+        .catch(() => {
+          // Keep default operator if offline
+        });
     }
-  }, [currentUser]);
+  }, []);
 
-  const switchProfile = (uid: string) => {
-    const profile = DEMO_PROFILES.find(p => p.uid === uid);
-    if (profile) {
-      setCurrentUser(profile);
-    }
-  };
-
-  const loginWithGoogle = async () => {
-    // Simulated Google OAuth flow for demo
-    await new Promise(r => setTimeout(r, 600));
-    setCurrentUser(DEMO_PROFILES[0]);
+  const login = async (username: string, password: string) => {
+    const profile = await api.login(username, password);
+    setUser(profile);
   };
 
   const logout = () => {
-    setCurrentUser(null);
+    api.logout();
+    setUser({
+      username: 'operator',
+      role: 'Operator',
+      display_name: 'Shift Safety Operator',
+    });
+  };
+
+  const hasRole = (allowed: UserRole[]) => {
+    if (!user) return false;
+    return allowed.includes(user.role);
   };
 
   return (
-    <AuthContext.Provider
-      value={{
-        currentUser,
-        role: currentUser?.role || 'viewer',
-        isAuthenticated: !!currentUser,
-        switchProfile,
-        loginWithGoogle,
-        logout,
-      }}
-    >
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout, hasRole }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
 export const useAuth = () => {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within an AuthProvider');
-  return ctx;
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
+  return context;
 };

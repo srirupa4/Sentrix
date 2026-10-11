@@ -1,113 +1,144 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth, DEMO_PROFILES } from '../context/AuthContext';
-import { Shield, Lock, UserCheck, ArrowRight, Radio } from 'lucide-react';
-import { PrimaryButton, SecondaryButton } from '../components/common/Buttons';
+import { useAuth } from '../context/AuthContext';
+import { Shield, Lock, User, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
-  const { switchProfile, loginWithGoogle } = useAuth();
-  const navigate = useNavigate();
-  const [selectedUid, setSelectedUid] = useState(DEMO_PROFILES[0].uid);
-  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [username, setUsername] = useState('operator');
+  const [password, setPassword] = useState('operator123');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSignIn = async () => {
-    setIsSigningIn(true);
-    await new Promise(r => setTimeout(r, 400));
-    switchProfile(selectedUid);
-    setIsSigningIn(false);
-    navigate('/dashboard');
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setLoading(true);
+      setError('');
+      await login(username, password);
+      navigate('/dashboard');
+    } catch (err: any) {
+      setError(err.message || 'Login failed.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleGoogleSignIn = async () => {
-    setIsSigningIn(true);
-    await loginWithGoogle();
-    setIsSigningIn(false);
-    navigate('/dashboard');
+  const handleQuickLogin = async (u: string, p: string) => {
+    setUsername(u);
+    setPassword(p);
+    try {
+      setLoading(true);
+      setError('');
+      await login(u, p);
+      navigate('/dashboard');
+    } catch (err: any) {
+      setError(err.message || 'Login failed.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#172536] flex flex-col justify-center items-center p-4">
-      <div className="max-w-md w-full bg-white rounded-modal shadow-2xl border border-borderSubtle overflow-hidden">
-        {/* Header */}
-        <div className="p-6 bg-[#14202E] text-white border-b border-[#2A3F58] flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-control bg-[#2563A6] flex items-center justify-center flex-shrink-0">
-            <Shield className="w-5 h-5 text-white" />
+    <div className="min-h-screen bg-[#0B1712] text-[#ECFDF5] flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-[#12241C] border border-[#1F3A2E] rounded-xl p-8 space-y-6 shadow-2xl">
+        {/* Brand */}
+        <div className="text-center space-y-2">
+          <div className="w-12 h-12 bg-[#1F3A2E] border border-[#34D399]/40 rounded-xl flex items-center justify-center mx-auto text-[#34D399] shadow-md">
+            <Shield className="w-6 h-6" />
           </div>
-          <div>
-            <h1 className="text-base font-bold tracking-tight text-white flex items-center">
-              SafeGrid AI
-            </h1>
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-              Public Safety Monitoring & Incident Platform
-            </p>
-          </div>
+          <h1 className="text-xl font-bold tracking-tight text-[#ECFDF5]">
+            SafeGrid AI
+          </h1>
+          <p className="text-xs text-[#9CA3AF]">
+            Public Safety Monitoring & Behaviour Detection Platform
+          </p>
         </div>
 
-        {/* Content */}
-        <div className="p-6 space-y-4">
-          <div className="text-center space-y-1">
-            <h2 className="text-sm font-semibold text-slateText-main">Authorized Operator Authentication</h2>
-            <p className="text-xs text-slateText-muted leading-relaxed">
-              Sign in with your verified credentials or select an authorized shift profile for demonstration evaluation.
-            </p>
-          </div>
+        {/* Ethical Limitation Notice */}
+        <div className="bg-[#0B1712] border border-[#1F3A2E] rounded-md p-3 text-[11px] text-[#9CA3AF] leading-relaxed">
+          <strong className="text-[#34D399]">Notice:</strong> AI flags possible incidents. People verify evidence. Authorized responders decide what happens next.
+        </div>
 
-          {/* Quick Demo Shift Profile Selector */}
-          <div className="space-y-2 pt-2">
-            <label className="block text-[11px] font-semibold text-slateText-muted uppercase tracking-wider">
-              Select Operator Clearance Profile
+        {error && (
+          <div className="bg-red-950/80 border border-red-800 rounded-md p-3 text-xs text-red-200 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#9CA3AF] uppercase mb-1">
+              Username
             </label>
-            <div className="space-y-1.5">
-              {DEMO_PROFILES.map(prof => (
-                <div
-                  key={prof.uid}
-                  onClick={() => setSelectedUid(prof.uid)}
-                  className={`p-3 rounded-control border cursor-pointer transition-all flex items-center justify-between text-xs ${
-                    selectedUid === prof.uid
-                      ? 'border-brand-primary bg-blue-50/60 shadow-sm'
-                      : 'border-borderSubtle bg-white hover:border-slate-300'
-                  }`}
-                >
-                  <div>
-                    <span className="font-semibold text-slateText-main block">{prof.displayName}</span>
-                    <span className="text-[11px] text-slateText-muted">{prof.email}</span>
-                  </div>
-                  <span className="font-mono text-[10px] uppercase font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-                    {prof.role}
-                  </span>
-                </div>
-              ))}
+            <div className="relative">
+              <User className="w-4 h-4 text-[#6B7280] absolute left-3 top-3" />
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full bg-[#0B1712] border border-[#1F3A2E] rounded-md pl-9 pr-3 py-2 text-xs text-[#ECFDF5] focus:outline-none focus:border-[#34D399]"
+                required
+              />
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="pt-2 space-y-2">
-            <PrimaryButton
-              onClick={handleSignIn}
-              isLoading={isSigningIn}
-              className="w-full py-2.5"
-            >
-              Enter Command Center <ArrowRight className="w-4 h-4 ml-1.5" />
-            </PrimaryButton>
-
-            <SecondaryButton
-              onClick={handleGoogleSignIn}
-              disabled={isSigningIn}
-              className="w-full py-2"
-            >
-              Sign In with Google SSO (Simulated)
-            </SecondaryButton>
+          <div>
+            <label className="block text-xs font-semibold text-[#9CA3AF] uppercase mb-1">
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-[#6B7280] absolute left-3 top-3" />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-[#0B1712] border border-[#1F3A2E] rounded-md pl-9 pr-3 py-2 text-xs text-[#ECFDF5] focus:outline-none focus:border-[#34D399]"
+                required
+              />
+            </div>
           </div>
 
-          {/* Compliance & Ethical Notice */}
-          <div className="p-3 bg-slate-50 border border-borderSubtle rounded-control text-[11px] text-slateText-muted leading-relaxed space-y-1">
-            <p className="font-semibold text-slateText-main flex items-center">
-              <Lock className="w-3.5 h-3.5 mr-1 text-[#237A57]" />
-              Restricted Government / Municipal Access
-            </p>
-            <p>
-              This workstation is protected by cryptographically sealed audit logging. All interactions are monitored and recorded under public safety accountability guidelines.
-            </p>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-[#34D399] hover:bg-[#10B981] text-[#0B1712] font-bold py-2.5 rounded-md text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
+          >
+            {loading ? 'Authenticating...' : 'Sign In to SafeGrid Control Room'}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </form>
+
+        {/* Quick Role Selection for Hackathon Reviewers */}
+        <div className="border-t border-[#1F3A2E] pt-4 space-y-2">
+          <span className="text-[10px] uppercase font-bold text-[#6B7280] block text-center">
+            One-Click Demo Credentials
+          </span>
+          <div className="grid grid-cols-3 gap-2 text-[11px]">
+            <button
+              type="button"
+              onClick={() => handleQuickLogin('operator', 'operator123')}
+              className="bg-[#0B1712] hover:bg-[#183025] border border-[#1F3A2E] p-2 rounded text-center text-[#34D399] font-medium transition-colors"
+            >
+              Operator
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickLogin('admin', 'admin123')}
+              className="bg-[#0B1712] hover:bg-[#183025] border border-[#1F3A2E] p-2 rounded text-center text-[#ECFDF5] font-medium transition-colors"
+            >
+              Admin
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickLogin('viewer', 'viewer123')}
+              className="bg-[#0B1712] hover:bg-[#183025] border border-[#1F3A2E] p-2 rounded text-center text-[#9CA3AF] font-medium transition-colors"
+            >
+              Viewer
+            </button>
           </div>
         </div>
       </div>

@@ -1,168 +1,149 @@
-# SafeGrid AI — Full-Stack Public Safety Monitoring Platform
+# SafeGrid AI — AI-Assisted Public Safety Monitoring & Behaviour Detection
 
-> **"See the signal. Verify the incident. Coordinate the response."**
-
-SafeGrid AI is an enterprise-grade, AI-assisted public safety monitoring and incident-management platform engineered for authorized municipal watch officers and safety coordinators. It unifies distributed optical sensor telemetry, candidate safety event ingestion, video evidence forensics, geospatial context, Gemini AI structured safety analysis, human-in-the-loop verification, simulated tactical response workflows, and cryptographically anchored audit ledgers into a single command center interface.
-
----
-
-## 🏛️ Design System & Classic Command-Center UI/UX
-
-SafeGrid AI is built with a restrained, classic enterprise command-center aesthetic inspired by aerospace operations dashboards, geographic information systems (GIS), and mature mission-critical control software.
-
-- **Main Application Background:** `#F4F6F8` (`bg-app-bg`)
-- **Primary Surface:** `#FFFFFF` (`bg-white`)
-- **Fixed Sidebar (240px):** `#172536` (`bg-sidebar`)
-- **Sidebar Secondary Surface:** `#213449`
-- **Primary Accent:** `#2563A6` (`brand-primary`)
-- **Secondary Accent:** `#0F766E` (`brand-secondary`)
-- **Main Text:** `#1F2937` (`text-slateText-main`)
-- **Secondary / Muted Text:** `#64748B` (`text-slateText-muted`)
-- **Subtle Borders:** `#DCE2E8` (`border-borderSubtle`)
-- **State Badges:**
-  - *Pending Review:* `#B7791F` (`#FEF3C7` container)
-  - *High-Priority Alert:* `#B42318` (`#FEE2E2` container)
-  - *Verified / Online State:* `#237A57` (`#DCFCE7` container)
-  - *Neutral State:* `#64748B` (`#F1F5F9` container)
-- **Typography:** Inter sans-serif with a strict 4px grid spacing system.
+> **MANDATORY SYSTEM PRINCIPLE:**  
+> **"AI flags possible incidents. People verify evidence. Authorized responders decide what happens next."**  
+> *Every AI detection is an uncertain observation requiring human review. No facial recognition, emotion scoring, or automated emergency dispatch.*
 
 ---
 
-## 🚀 Quick Start Guide
+## 1. Core Product Overview
 
-### 1. Prerequisites
-- Node.js (v20+ LTS recommended)
-- npm (v10+)
-- Windows, macOS, or Linux
+**SafeGrid AI** is an MVP control-room platform designed for public transit concourses, municipal corridors, and pedestrian facilities. A safety operator uploads CCTV surveillance footage, and the backend performs multimodal visual analysis using **Google Gemini** (via the official Google GenAI SDK). 
 
-### 2. Installation
-```bash
-cd safegrid-ai
-npm install
-```
-
-### 3. Launch Development Environment
-Launch both the Express backend (`http://localhost:5000`) and Vite frontend (`http://localhost:5173`) concurrently:
-```bash
-npm run dev
-```
-
-Open your browser at **`http://localhost:5173`**.
-
-### 4. Run Automated Tests
-```bash
-npm run test
-```
-
-### 5. Production Build
-```bash
-npm run build
-```
+The platform flags time-stamped moments of possible harassment or unsafe behaviour, cuts synchronized evidence clips and thumbnails using **FFmpeg** and **OpenCV**, and visualizes them on an interactive control-room dashboard and event timeline. A human reviewer verifies the visual evidence before any downstream simulated alert can be approved.
 
 ---
 
-## 🧭 Page-by-Page Feature Directory
+## 2. Strict Observational Guardrails
 
-| Route | Page | Purpose |
-|---|---|---|
-| `/dashboard` | **Overview Dashboard** | Real-time 4-column metric counters, 60/40 split with recent safety signals and Recharts sensor availability donut chart, tactical map preview, and quick simulation trigger. |
-| `/cameras` | **Camera Monitoring** | Registered optical sensor fleet, search, status filters, Add Camera registration modal, and slide-over telemetry inspector drawer with sensor state overrides. |
-| `/incidents` | **Incident Center** | Full incident management queue, triage status counts (Awaiting Review, Verified, Dismissed, Escalated), advanced filters, and priority badges. |
-| `/incidents/:id` | **Incident Detail & Evidence Review** | 2-column forensic workspace: video player with keyframe scrubber, Gemini AI structured safety summarizer, state machine (Verify, Dismiss, Escalate, Close), operator journal, and simulated response drill. |
-| `/map` | **Live Safety Map** | 75/25 workspace with high-precision GIS tactical coordinate canvas (SF Civic Center sector), interactive camera and incident pins, popup info windows, layer toggles, and side inspection panel. |
-| `/evidence` | **Evidence Library** | Searchable forensic media registry, MP4 playback drawer, technical resolution and framerate metadata, and keyframe gallery. |
-| `/system-health` | **System Health Diagnostics** | Diagnostic cards monitoring the Node.js core, Cloud Firestore / Local Store, Firebase Auth, Google Maps, Gemini 1.5 Pro, and video processing worker. |
-| `/audit-logs` | **Audit Logs & Ledger** | Append-only chronological audit trail recording every consequential decision, actor, timestamp, outcome, and operator rationale with JSON ledger drawer. |
-| `/settings` | **Settings & Admin** | Operator profile, Role-Based Access Control (Admin, Operator, Viewer), integration setup guides, civil liberties policy, and deterministic demo dataset reset. |
-| `/login` | **Operator Sign-In** | Public safety terminal access, quick demo clearance profile switcher, and simulated Google SSO. |
+### Allowed Event Categories (Observable Physical Actions Only):
+- **`UNWANTED_PHYSICAL_CONTACT`**: One person touching, grabbing, or restraining another who appears to resist, recoil, or move away.
+- **`BLOCKING_OR_FOLLOWING`**: Persistent physical obstruction or following of a person attempting to leave.
+- **`PHYSICAL_ALTERCATION`**: Pushing, striking, or an active physical struggle.
+- **`VISIBLE_DISTRESS_RESPONSE`**: Recoiling, pushing someone away, running, or calling for help.
+- **`NO_EVENT_DETECTED`**: Returned when no clear observable physical event occurs.
 
----
-
-## 🔄 End-to-End Demonstration Workflow
-
-Follow these steps for a complete evaluation:
-
-1. **Trigger Candidate Simulation:**
-   - On the Overview Dashboard (`/dashboard`) or Topbar, click **"Run Demo Simulation"**.
-   - An anomalous event (e.g. *Crowd Density Surge*, *Perimeter Breach*, *Unattended Item*) is ingested, deduplicated, linked to camera telemetry, and persisted.
-2. **Geospatial Contextualization:**
-   - Navigate to **Live Safety Map** (`/map`).
-   - Notice the new pulsing red alert marker anchored to the target camera's geographic coordinates.
-   - Click the marker to open the info window and inspect sector dynamics.
-3. **Forensic Evidence Review:**
-   - Navigate to **Incident Center** (`/incidents`) or click the incident link to open `/incidents/:incidentId`.
-   - Play the synchronized sample video and examine extracted candidate keyframes.
-4. **AI-Assisted Safety Summarization (Gemini):**
-   - Click **"Request AI Summary"**.
-   - The server invokes Google Gemini (or the deterministic rule-based demo evaluator if API key is in standby) to generate an objective scene breakdown, observable details, sensor uncertainties, and mandatory `requiresHumanReview: true`.
-5. **Operator Human-in-the-Loop Decision:**
-   - Click **"Verify Incident"** or **"Dismiss Alert"**.
-   - Enter your operational rationale in the modal.
-   - The state machine updates the incident status and records the decision in the immutable audit log.
-6. **Simulated Tactical Response Drill:**
-   - Click **"Simulate Response Drill"**.
-   - The modal prominently displays:  
-     `DEMO MODE — SIMULATED RESPONSE ONLY. NO PHYSICAL ALARM OR EMERGENCY DISPATCH.`
-   - Authorize the mock drill. The response status updates to `Simulated Dispatched`.
-7. **Verify Regulatory Audit Trail:**
-   - Navigate to **Audit Logs** (`/audit-logs`).
-   - Inspect the newly recorded audit entry with operator ID, timestamp, outcome, and rationale.
+### Prohibited Inferences:
+- 🚫 **No facial recognition** or identification of individuals.
+- 🚫 **No judging "bad behaviour" from facial expressions alone**. (Facial expressions may only be mentioned as weak secondary context).
+- 🚫 **No inferences** based on gender stereotypes, clothing, appearance, social background, caste, religion, or criminal intent.
+- 🚫 **Gemini never determines guilt**, never commands hardware actuators, and never makes emergency-response decisions.
 
 ---
 
-## ⚙️ Environment Configuration
+## 3. Technology Stack
 
-Copy `.env.example` to `.env` to customize settings:
-
-```env
-# Server Port
-PORT=5000
-NODE_ENV=development
-DEMO_MODE=true
-
-# Google Gemini API (Server-side ONLY - Keep private)
-# Get a key at https://aistudio.google.com/
-GEMINI_API_KEY=your_gemini_api_key_here
-
-# Google Maps API (Optional: Vector GIS grid is active by default)
-VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
-
-# Firebase Client Configuration (Optional: Persistent local store active by default)
-VITE_FIREBASE_API_KEY=your_firebase_api_key_here
-VITE_FIREBASE_AUTH_DOMAIN=safegrid-ai.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=safegrid-ai
-VITE_FIREBASE_STORAGE_BUCKET=safegrid-ai.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-VITE_FIREBASE_APP_ID=your_app_id
-```
-
-### Zero-Friction Out-of-the-Box Experience
-SafeGrid AI is architected with a **Dual-Mode Adapter**:
-- When Firebase, Gemini, or Maps keys are supplied in `.env`, the platform automatically connects to the live cloud services.
-- When keys are omitted, the platform activates its built-in persistent storage adapter, deterministic safety evaluator, and GIS tactical vector engine. **The application never crashes or presents blank screens.**
+- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS (Deep Forest Green `#0B1712` & Mint `#34D399`), Leaflet (OpenStreetMap GIS).
+- **Backend**: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0 (PostgreSQL-ready schema, default SQLite for portable zero-config execution).
+- **AI Engine**: Google Gemini API via official `google-genai` Python SDK (`GEMINI_MODEL`, default `gemini-2.5-flash`), with dependency-injected mock engine for deterministic offline demo & test execution.
+- **Media Processing**: FFmpeg 9.0 (faststart MP4 normalization & evidence clip extraction) and OpenCV (keyframes & Haar cascade face blur privacy filter).
+- **Real-Time Telemetry**: FastAPI WebSockets (`/ws`) for live incident delivery and simulated alarms.
 
 ---
 
-## 🛡️ Civil Liberties & Ethical Guardrails
+## 4. Localhost URLs & Access
 
-- **No Facial Recognition:** SafeGrid AI does not identify individuals, compare biometric features, or query identity databases.
-- **No Presumption of Guilt:** Summaries describe observable physical scene dynamics only. They do not infer culpability, suspicion, intent, or motive.
-- **No Automatic Physical Dispatch:** The application cannot trigger physical sirens or dispatch first responders. All tactical response workflows are simulated exercises.
-- **Mandatory Human-in-the-Loop:** AI suggestions never automatically verify or close an incident.
+When started locally, access the services at:
 
----
-
-## 👥 Role-Based Access Control (RBAC)
-
-The platform provides 3 pre-configured clearance profiles in the Topbar and Settings:
-1. **Chief Sarah Jenkins (Admin):** Full administrative permissions, sensor de-registration, demo dataset reset, and system configuration.
-2. **Officer Marcus Vance (Operator):** Operational triage, incident verification, dismissal, escalation, and simulated drill authorization.
-3. **Auditor Elena Rostova (Viewer):** Read-only forensic telemetry and audit log compliance review.
+| Component | URL | Description |
+| :--- | :--- | :--- |
+| **Control Room Frontend** | [http://localhost:5173](http://localhost:5173) | React dashboard, timeline player, queue & GIS map |
+| **Direct Code Download (.zip)** | [http://localhost:5173/safegrid-ai.zip](http://localhost:5173/safegrid-ai.zip) | Instant one-click download of full project source archive |
+| **Backend REST API** | [http://localhost:8000](http://localhost:8000) | FastAPI core microservice |
+| **Interactive API Documentation** | [http://localhost:8000/docs](http://localhost:8000/docs) | Swagger UI for all REST endpoints |
+| **System Diagnostics & Health** | [http://localhost:8000/api/health](http://localhost:8000/api/health) | Live DB, storage, and Gemini status |
+| **Download Source Endpoint** | [http://localhost:8000/api/download-source](http://localhost:8000/api/download-source) | API endpoint packaging and streaming source ZIP |
 
 ---
 
-## 🧪 Testing Summary
+## 5. Pre-Configured Demo Credentials
 
-- Unit and integration tests written with **Vitest**.
-- Validates seed camera data, demo event ingestion pipeline, Zod schema validation for AI summaries, incident state transitions, and audit ledger generation.
-- Execute anytime with: `npm run test`.
+| Role | Username | Password | Capabilities |
+| :--- | :--- | :--- | :--- |
+| **Operator** | `operator` | `operator123` | Review incidents, verify, dismiss, approve simulated alarms |
+| **Admin** | `admin` | `admin123` | System settings, video/evidence purging, user management |
+| **Viewer** | `viewer` | `viewer123` | Read-only inspection of dashboard, queue, and GIS map |
+
+*(A one-click role selector is also available on the Login screen and Topbar for immediate evaluation).*
+
+---
+
+## 6. Hackathon Demonstration Script
+
+Follow this sequence to demo the full platform:
+
+1. **Log In as Operator**:
+   - Navigate to [http://localhost:5173/login](http://localhost:5173/login) and sign in as `operator` / `operator123`.
+2. **Review Persistent Ethical Disclaimers**:
+   - Note the top persistent notice: *"AI flags possible incidents. People verify evidence. Authorized responders decide what happens next."*
+3. **Upload Surveillance Footage**:
+   - Navigate to **Upload & Analyse** (`/upload`).
+   - Select a sample CCTV clip (`.mp4`, `.mov`, `.webm`), choose a camera station (e.g. `CAM-01 - Concourse Gate 4`), and toggle **Privacy Face Blurring**.
+   - Click **Upload & Start AI Analysis**.
+   - Observe live multi-stage progress: `Uploaded (30%)` &rarr; `FFmpeg Normalizing (65%)` &rarr; `Gemini Inspecting (85%)` &rarr; `Complete (100%)`.
+4. **Interactive Timeline Playback**:
+   - Click **Open Video Review & Timeline** (`/review`).
+   - The video player loads with a synchronized timeline below.
+   - Click highlighted incident timestamp blocks to jump playback directly to the moment of flagged physical contact or obstruction.
+   - Inspect the AI's objective physical description, confidence score, and explicit uncertainty notes.
+5. **Human Review & Simulated Alarm Rule**:
+   - Open **Incident Details** (`/incidents/{id}`).
+   - Click **Approve Simulated Alarm** while the incident is in `PENDING_REVIEW` &rarr; Notice it is **strictly rejected** by backend safety rules.
+   - Click **Mark as Verified Incident** &rarr; Status updates to `VERIFIED` and logs an immutable audit entry.
+   - Now click **Approve Simulated Alarm** &rarr; Broadcasts an auditory beep and an emergency banner across all connected control-room screens via WebSockets.
+   - Notice the prominent label: *"SIMULATED, no real alarm or emergency service is connected."*
+6. **GIS Map & Printable Incident Report**:
+   - Open **Camera Stations Map** (`/map`) to view registered camera stations with Leaflet tiles.
+   - Click **Export Incident Report** on the incident detail page to generate a printable PDF-ready summary with disclaimers.
+   - Open **Audit Logs** (`/audit-logs`) to verify the complete tamper-evident audit record.
+7. **State Limitations Aloud**:
+   - Remind stakeholders: *"This demonstration operates on uploaded sample clips. It is not an evaluated accuracy benchmark, and no physical alarm or emergency dispatch is connected."*
+
+---
+
+## 7. How to Start the App Locally
+
+### Prerequisites
+- Python 3.12+
+- Node.js 18+ and npm
+- FFmpeg on system PATH
+
+### Installation & Execution
+
+1. **Backend Server**:
+   ```powershell
+   # Activate Python environment
+   .\.venv\Scripts\activate
+   
+   # Run automated test suite (16 tests)
+   pytest -v
+   
+   # Start FastAPI backend (port 8000)
+   uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+
+2. **Frontend Client**:
+   ```powershell
+   # In a separate terminal
+   npm install
+   npm run dev:client
+   ```
+
+3. **Or Run Both Simultaneously**:
+   ```powershell
+   npm run dev
+   ```
+
+---
+
+## 8. Automated Test Pass Summary
+
+16 backend unit tests run across all core safety and workflow requirements:
+- Schema validation of Gemini JSON, including rejection of malformed outputs and prohibited categories.
+- Upload validation (file format, size limits, and path traversal protection).
+- Incident deduplication (temporal window merging).
+- Human review status transitions (`PENDING_REVIEW` &rarr; `VERIFIED` &rarr; `DISMISSED` &rarr; `ESCALATED`).
+- Simulated alarm safety check: **rejected unless incident is VERIFIED**.
+- Audit logging for every operator and system action.
+- Clear structural distinction of `DEMO TEST EVENT` from real AI analyses.
+- WebSocket live notification delivery.

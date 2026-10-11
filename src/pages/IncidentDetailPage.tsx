@@ -1,495 +1,353 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { PageHeader } from '../components/layout/PageHeader';
-import { StatusBadge } from '../components/common/StatusBadge';
-import { SectionCard } from '../components/common/SectionCard';
-import { PrimaryButton, SecondaryButton, DangerButton } from '../components/common/Buttons';
-import { ConfirmDialog } from '../components/common/ConfirmDialog';
-import { SimulatedResponseModal } from '../components/common/SimulatedResponseModal';
-import { LoadingState } from '../components/common/LoadingState';
-import { ErrorState } from '../components/common/ErrorState';
+import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
 import { useData } from '../context/DataContext';
-import { Incident, Evidence, AISummary } from '../types';
+import { Incident, AuditLogEntry } from '../types';
 import {
-  Cctv,
-  Sparkles,
-  AlertTriangle,
+  ShieldAlert,
   CheckCircle2,
   XCircle,
-  HelpCircle,
-  ShieldAlert,
-  MapPin,
-  Clock,
-  Film,
+  AlertTriangle,
+  ArrowLeft,
   FileText,
-  User,
-  Radio,
-  ExternalLink,
+  Clock,
+  Printer,
+  Bell,
+  Eye,
+  Info
 } from 'lucide-react';
 
 export const IncidentDetailPage: React.FC = () => {
   const { incidentId } = useParams<{ incidentId: string }>();
   const navigate = useNavigate();
-  const { role } = useAuth();
-  const { success, error, warning } = useToast();
-  const { refreshData } = useData();
+  const { refreshIncidents } = useData();
 
   const [incident, setIncident] = useState<Incident | null>(null);
-  const [evidence, setEvidence] = useState<Evidence | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSummarizing, setIsSummarizing] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [actionError, setActionError] = useState<string>('');
 
-  // Dialog states
-  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
-  const [dismissModalOpen, setDismissModalOpen] = useState(false);
-  const [escalateModalOpen, setEscalateModalOpen] = useState(false);
-  const [closeModalOpen, setCloseModalOpen] = useState(false);
-  const [simulatedModalOpen, setSimulatedModalOpen] = useState(false);
-  const [actionLoading, setActionLoading] = useState(false);
-
-  // Operator note input
-  const [noteInput, setNoteInput] = useState('');
-
-  const fetchDetail = async () => {
+  const loadIncidentData = async () => {
     if (!incidentId) return;
-    setIsLoading(true);
-    setErrorMessage('');
     try {
-      const data = await api.getIncidentDetail(incidentId);
-      setIncident(data.incident);
-      setEvidence(data.evidence);
-    } catch (err) {
-      setErrorMessage(String(err));
+      setLoading(true);
+      const inc = await api.getIncident(incidentId);
+      setIncident(inc);
+      const logs = await api.getAuditLogs();
+      setAuditLogs(logs.filter(l => l.entity_id === incidentId));
+    } catch (e: any) {
+      setActionError(e.message || 'Failed to load incident details');
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchDetail();
+    loadIncidentData();
   }, [incidentId]);
 
-  // Request AI Summary
-  const handleRequestAISummary = async () => {
+  const handleReviewAction = async (action: 'VERIFY' | 'DISMISS' | 'ESCALATE' | 'CLOSE' | 'APPROVE_ALARM') => {
     if (!incident) return;
-    setIsSummarizing(true);
+    setActionError('');
+
+    let reason: string | undefined = undefined;
+    if (action === 'DISMISS') {
+      const promptRes = window.prompt('Provide required justification for dismissing this incident flag:');
+      if (!promptRes) return;
+      reason = promptRes;
+    } else if (action === 'APPROVE_ALARM') {
+      if (incident.status !== 'VERIFIED') {
+        setActionError('Simulated Alarm rejected: Incident must be in VERIFIED status before approving simulated alarm.');
+        return;
+      }
+      const confirmAlarm = window.confirm(
+        'Confirm dispatching SIMULATED ALARM?\n\nNOTE: SIMULATED, no real alarm or emergency service is connected.'
+      );
+      if (!confirmAlarm) return;
+      reason = 'Operator authorized simulated drill alarm.';
+    }
+
     try {
-      const updated = await api.summarizeIncident(incident.incidentId);
+      const updated = await api.reviewIncident(incident.id, action, reason);
       setIncident(updated);
-      success('AI Summary Generated', `Gemini safety analysis completed for ${incident.incidentId}`);
-      await refreshData();
-    } catch (err) {
-      error('Analysis Failed', String(err));
-    } finally {
-      setIsSummarizing(false);
+      await refreshIncidents();
+      await loadIncidentData();
+    } catch (e: any) {
+      setActionError(e.message || 'Action failed');
     }
   };
 
-  // State machine actions
-  const handleVerify = async (reason: string) => {
-    if (!incident) return;
-    setActionLoading(true);
-    try {
-      const updated = await api.verifyIncident(incident.incidentId, reason, noteInput);
-      setIncident(updated);
-      setVerifyModalOpen(false);
-      setNoteInput('');
-      success('Incident Verified', `Incident ${incident.incidentId} confirmed by operator.`);
-      await refreshData();
-    } catch (err) {
-      error('Verification Error', String(err));
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleDismiss = async (reason: string) => {
-    if (!incident) return;
-    setActionLoading(true);
-    try {
-      const updated = await api.dismissIncident(incident.incidentId, reason);
-      setIncident(updated);
-      setDismissModalOpen(false);
-      warning('Incident Dismissed', `Incident ${incident.incidentId} dismissed and logged.`);
-      await refreshData();
-    } catch (err) {
-      error('Dismissal Error', String(err));
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleEscalate = async (reason: string) => {
-    if (!incident) return;
-    setActionLoading(true);
-    try {
-      const updated = await api.escalateIncident(incident.incidentId, reason);
-      setIncident(updated);
-      setEscalateModalOpen(false);
-      success('Incident Escalated', `Incident ${incident.incidentId} escalated for priority response.`);
-      await refreshData();
-    } catch (err) {
-      error('Escalation Error', String(err));
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleClose = async (reason: string) => {
-    if (!incident) return;
-    setActionLoading(true);
-    try {
-      const updated = await api.closeIncident(incident.incidentId, reason);
-      setIncident(updated);
-      setCloseModalOpen(false);
-      success('Incident Closed', `Investigation for ${incident.incidentId} marked as completed.`);
-      await refreshData();
-    } catch (err) {
-      error('Closure Error', String(err));
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleSimulatedResponse = async (reason: string) => {
-    if (!incident) return;
-    setActionLoading(true);
-    try {
-      const result = await api.dispatchSimulatedResponse(incident.incidentId, reason);
-      setIncident(result);
-      setSimulatedModalOpen(false);
-      success('Simulated Response Executed', result.simulatedNotice);
-      await refreshData();
-    } catch (err) {
-      error('Simulation Error', String(err));
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  if (isLoading) {
-    return <LoadingState message="Retrieving optical telemetry and incident records..." />;
+  if (loading) {
+    return <div className="text-center py-20 text-xs text-[#9CA3AF]">Loading incident evidence...</div>;
   }
 
-  if (errorMessage || !incident) {
+  if (!incident) {
     return (
-      <ErrorState
-        title="Incident Not Found"
-        message={errorMessage || 'The requested incident could not be found.'}
-        onRetry={fetchDetail}
-      />
+      <div className="text-center py-20 text-xs text-red-400">
+        Incident not found. <button onClick={() => navigate('/incidents')} className="underline">Back to Queue</button>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <PageHeader
-        breadcrumbs={[
-          { label: 'Incident Center', path: '/incidents' },
-          { label: incident.incidentId },
-        ]}
-        title={`Incident Review — ${incident.incidentId}`}
-        description={`Categorized as ${incident.eventType.replace('_', ' ')} on camera ${incident.cameraName || incident.cameraId}.`}
-        action={
-          <div className="flex items-center space-x-2">
-            <StatusBadge status={incident.verificationStatus} />
-            <StatusBadge status={incident.responseStatus} />
-            {incident.isSimulated && (
-              <span className="px-2 py-0.5 rounded-control text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
-                DEMO RECORD
-              </span>
-            )}
-          </div>
-        }
-      />
+    <div className="max-w-5xl mx-auto space-y-6">
+      {/* Top Navigation & Action Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <button
+          onClick={() => navigate('/incidents')}
+          className="flex items-center gap-1.5 text-xs text-[#9CA3AF] hover:text-[#ECFDF5] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Incident Queue
+        </button>
 
-      {/* Main Content: Two Columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column — Evidence (7 cols) */}
-        <div className="lg:col-span-7 space-y-4">
-          <SectionCard
-            title="Optical Evidence & Forensic Playback"
-            subtitle={`Source: ${incident.detectionSource.toUpperCase()} • Captured: ${new Date(incident.eventTimestamp).toLocaleString()}`}
+        <div className="flex items-center gap-2">
+          {/* Printable Report Export */}
+          <a
+            href={`/api/incidents/${incident.id}/report`}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1.5 bg-[#1F3A2E] hover:bg-[#2D5543] text-[#34D399] px-3 py-1.5 rounded-md text-xs font-semibold border border-[#34D399]/40 transition-colors"
           >
-            {evidence ? (
-              <div className="space-y-3">
-                <div className="bg-black rounded-card overflow-hidden border border-borderSubtle aspect-video flex items-center justify-center relative">
-                  <video
-                    src={evidence.mediaUrl}
-                    controls
-                    poster={evidence.thumbnailUrl}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-
-                {/* Evidence Metadata Grid */}
-                <div className="grid grid-cols-3 gap-2 text-xs">
-                  <div className="p-2 bg-[#F8FAFC] border border-borderSubtle rounded-control">
-                    <span className="text-[10px] text-slateText-muted uppercase block">Evidence ID</span>
-                    <strong className="font-mono text-slateText-main">{evidence.evidenceId}</strong>
-                  </div>
-                  <div className="p-2 bg-[#F8FAFC] border border-borderSubtle rounded-control">
-                    <span className="text-[10px] text-slateText-muted uppercase block">Resolution</span>
-                    <strong className="text-slateText-main">{evidence.resolution || '1080p FHD'}</strong>
-                  </div>
-                  <div className="p-2 bg-[#F8FAFC] border border-borderSubtle rounded-control">
-                    <span className="text-[10px] text-slateText-muted uppercase block">Status</span>
-                    <strong className="text-[#237A57] uppercase">{evidence.processingStatus}</strong>
-                  </div>
-                </div>
-
-                {/* Extracted Keyframes */}
-                {evidence.extractedFrames && evidence.extractedFrames.length > 0 && (
-                  <div className="space-y-1.5 pt-1">
-                    <span className="text-[11px] font-semibold text-slateText-muted uppercase flex items-center">
-                      <Film className="w-3.5 h-3.5 mr-1" />
-                      Extracted Candidate Frames
-                    </span>
-                    <div className="grid grid-cols-2 gap-2">
-                      {evidence.extractedFrames.map((frame, idx) => (
-                        <div key={idx} className="border border-borderSubtle rounded-control overflow-hidden bg-black aspect-video">
-                          <img src={frame} alt={`Frame ${idx}`} className="w-full h-full object-cover" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="p-8 text-center text-xs text-slateText-muted bg-slate-50 rounded-control border border-borderSubtle">
-                No video attachment stored for this telemetry event.
-              </div>
-            )}
-          </SectionCard>
-
-          {/* Operator Action Bar & State Machine */}
-          <SectionCard
-            title="Operator Decision Controls"
-            subtitle="Consequential review decisions update immutable audit logs"
-          >
-            <div className="space-y-3">
-              <div className="flex flex-wrap gap-2">
-                <PrimaryButton
-                  icon={CheckCircle2}
-                  onClick={() => setVerifyModalOpen(true)}
-                  disabled={incident.verificationStatus === 'verified'}
-                  className="bg-[#237A57] hover:bg-[#1b5e43]"
-                >
-                  Verify Incident
-                </PrimaryButton>
-
-                <SecondaryButton
-                  icon={XCircle}
-                  onClick={() => setDismissModalOpen(true)}
-                  disabled={incident.verificationStatus === 'dismissed'}
-                >
-                  Dismiss Alert
-                </SecondaryButton>
-
-                <SecondaryButton
-                  icon={AlertTriangle}
-                  onClick={() => setEscalateModalOpen(true)}
-                  disabled={incident.responseStatus === 'escalated'}
-                >
-                  Escalate Incident
-                </SecondaryButton>
-
-                <PrimaryButton
-                  icon={ShieldAlert}
-                  onClick={() => setSimulatedModalOpen(true)}
-                  className="bg-[#7C3AED] hover:bg-[#6D28D9]"
-                >
-                  Simulate Response Drill
-                </PrimaryButton>
-
-                <SecondaryButton
-                  onClick={() => setCloseModalOpen(true)}
-                  disabled={incident.responseStatus === 'closed'}
-                >
-                  Close Incident
-                </SecondaryButton>
-              </div>
-
-              {/* Operator Notes Box */}
-              <div className="pt-2 border-t border-borderSubtle space-y-2">
-                <label className="block text-[11px] font-semibold text-slateText-muted uppercase tracking-wider">
-                  Operator Investigation Journal
-                </label>
-                <div className="bg-[#F8FAFC] border border-borderSubtle rounded-control p-3 text-xs text-slateText-main whitespace-pre-wrap leading-relaxed">
-                  {incident.operatorNotes || 'No notes currently attached to this incident.'}
-                </div>
-              </div>
-            </div>
-          </SectionCard>
-        </div>
-
-        {/* Right Column — AI Evaluation & Location Context (5 cols) */}
-        <div className="lg:col-span-5 space-y-4">
-          {/* AI-Assisted Safety Summary */}
-          <SectionCard
-            title="AI-Assisted Safety Summary"
-            subtitle="Objective optical scene analysis powered by Gemini"
-            action={
-              <PrimaryButton
-                size="sm"
-                icon={Sparkles}
-                onClick={handleRequestAISummary}
-                isLoading={isSummarizing}
-                className="bg-brand-primary"
-              >
-                {incident.aiSummary ? 'Re-Analyze with Gemini' : 'Request AI Summary'}
-              </PrimaryButton>
-            }
-          >
-            {incident.aiSummary ? (
-              <div className="space-y-3 text-xs">
-                {/* Summary Statement */}
-                <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-control p-3 text-slateText-main leading-relaxed">
-                  <p className="font-medium text-brand-primary mb-1 text-[11px] uppercase tracking-wider flex items-center">
-                    <Sparkles className="w-3.5 h-3.5 mr-1" />
-                    Objective Scene Description
-                  </p>
-                  <p className="text-xs">{incident.aiSummary.summary}</p>
-                </div>
-
-                {/* Observable Details */}
-                <div className="space-y-1">
-                  <span className="text-[11px] font-semibold text-slateText-muted uppercase tracking-wider">
-                    Observable Scene Dynamics
-                  </span>
-                  <ul className="list-disc pl-4 space-y-1 text-slateText-main text-xs">
-                    {incident.aiSummary.observedActivity.map((act, i) => (
-                      <li key={i}>{act}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Uncertainties & Limitations */}
-                <div className="space-y-1">
-                  <span className="text-[11px] font-semibold text-[#B7791F] uppercase tracking-wider flex items-center">
-                    <AlertTriangle className="w-3.5 h-3.5 mr-1" />
-                    Uncertainties & Sensor Limitations
-                  </span>
-                  <ul className="list-disc pl-4 space-y-1 text-slateText-muted text-[11px]">
-                    {incident.aiSummary.uncertainties.map((unc, i) => (
-                      <li key={i}>{unc}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Human Review Reminder Footer */}
-                <div className="p-2.5 bg-slate-50 border border-borderSubtle rounded-control text-[11px] text-slateText-muted flex items-center justify-between">
-                  <span>Evaluator: <strong>{incident.aiSummary.modelUsed}</strong></span>
-                  <span className="text-[#237A57] font-semibold">Human Review Required: Yes</span>
-                </div>
-              </div>
-            ) : (
-              <div className="p-6 text-center text-xs text-slateText-muted bg-slate-50 rounded-control border border-borderSubtle space-y-2">
-                <Sparkles className="w-6 h-6 text-brand-primary mx-auto" />
-                <p className="font-medium text-slateText-main">Gemini Safety Evaluation Pending</p>
-                <p className="text-[11px]">Click "Request AI Summary" above to perform a neutral, structured evaluation of this footage.</p>
-              </div>
-            )}
-          </SectionCard>
-
-          {/* Geospatial Context Mini-Card */}
-          <SectionCard
-            title="Sensor Location Context"
-            subtitle={`${incident.locationLabel || 'Civic Sector'}`}
-          >
-            <div className="space-y-2 text-xs">
-              <div className="p-2.5 bg-[#F8FAFC] rounded-control border border-borderSubtle space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-slateText-muted">Camera ID:</span>
-                  <Link to="/cameras" className="font-mono text-brand-primary font-semibold hover:underline">
-                    {incident.cameraId}
-                  </Link>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slateText-muted">Coordinates:</span>
-                  <span className="font-mono text-slateText-main">
-                    {incident.latitude ? `${incident.latitude.toFixed(4)}°, ${incident.longitude?.toFixed(4)}°` : 'Standard Sector Grid'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="pt-1">
-                <button
-                  onClick={() => navigate('/map')}
-                  className="w-full py-2 px-3 border border-borderSubtle rounded-control text-xs font-medium text-brand-primary hover:bg-slate-50 transition-colors flex items-center justify-center"
-                >
-                  <MapPin className="w-3.5 h-3.5 mr-1" />
-                  View Incident Marker on Live Map
-                </button>
-              </div>
-            </div>
-          </SectionCard>
+            <Printer className="w-3.5 h-3.5" /> Export Incident Report
+          </a>
         </div>
       </div>
 
-      {/* Confirmation Dialogs */}
-      <ConfirmDialog
-        isOpen={verifyModalOpen}
-        title="Verify Safety Incident"
-        description="Confirming verification indicates that an authorized operator has inspected optical telemetry and validated anomalous scene dynamics."
-        confirmLabel="Confirm Verification"
-        requireReason={true}
-        reasonPlaceholder="Detail visual indicators observed during verification..."
-        onConfirm={handleVerify}
-        onCancel={() => setVerifyModalOpen(false)}
-        isLoading={actionLoading}
-      />
+      {/* Mandatory Limitations Notice */}
+      <div className="bg-[#12241C] border border-[#1F3A2E] rounded-lg p-3.5 text-xs text-[#ECFDF5] flex items-start gap-3">
+        <Info className="w-4 h-4 text-[#34D399] flex-shrink-0 mt-0.5" />
+        <div>
+          <span className="font-semibold text-[#34D399]">MANDATORY HUMAN REVIEW:</span>
+          <span className="text-[#ECFDF5]/90 ml-1">
+            AI-generated observation, may be wrong. Requires human review. Gemini never determines guilt,
+            never executes hardware commands, and never makes emergency decisions.
+          </span>
+        </div>
+      </div>
 
-      <ConfirmDialog
-        isOpen={dismissModalOpen}
-        title="Dismiss Safety Alert"
-        description="Dismissing will close this candidate incident as a false signal or non-hazardous activity. A rationale must be provided for audit tracking."
-        confirmLabel="Dismiss Incident"
-        isDestructive={true}
-        requireReason={true}
-        reasonPlaceholder="Explain rationale for dismissal (e.g. municipal cleaning crew, false motion trigger)..."
-        onConfirm={handleDismiss}
-        onCancel={() => setDismissModalOpen(false)}
-        isLoading={actionLoading}
-      />
+      {/* Error Alert if any */}
+      {actionError && (
+        <div className="bg-red-950/90 border border-red-800 rounded-lg p-3 text-xs text-red-200">
+          <strong>Action Blocked:</strong> {actionError}
+        </div>
+      )}
 
-      <ConfirmDialog
-        isOpen={escalateModalOpen}
-        title="Escalate Safety Incident"
-        description="Escalating flags this verified event for supervisor attention and tactical zone coordinator notification."
-        confirmLabel="Escalate to Watch Commander"
-        requireReason={true}
-        reasonPlaceholder="Specify escalation necessity and immediate next steps..."
-        onConfirm={handleEscalate}
-        onCancel={() => setEscalateModalOpen(false)}
-        isLoading={actionLoading}
-      />
+      {/* Alarm State Banner */}
+      {incident.alarm_approved && (
+        <div className="bg-[#450A0A] border border-[#991B1B] rounded-lg p-4 text-[#FCA5A5] flex items-center gap-3">
+          <ShieldAlert className="w-6 h-6 text-red-400 flex-shrink-0" />
+          <div className="text-xs">
+            <span className="font-bold text-sm block">SIMULATED ALARM APPROVED</span>
+            <span>Authorized by {incident.alarm_approved_by} at {incident.alarm_approved_at}.</span>
+            <span className="block mt-0.5 text-red-300 font-semibold">
+              SIMULATED, no real alarm or emergency service is connected.
+            </span>
+          </div>
+        </div>
+      )}
 
-      <ConfirmDialog
-        isOpen={closeModalOpen}
-        title="Close Incident Investigation"
-        description="Marking as closed concludes active operational monitoring for this record."
-        confirmLabel="Close Record"
-        requireReason={true}
-        reasonPlaceholder="Resolution summary..."
-        onConfirm={handleClose}
-        onCancel={() => setCloseModalOpen(false)}
-        isLoading={actionLoading}
-      />
+      {/* Main Grid: Evidence Clip & Metadata */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left 2 Cols: Media & Detailed Notes */}
+        <div className="lg:col-span-2 space-y-5">
+          {/* Evidence Clip Player */}
+          <div className="bg-[#12241C] border border-[#1F3A2E] rounded-lg overflow-hidden">
+            <div className="p-3 bg-[#0E1E17] border-b border-[#1F3A2E] flex items-center justify-between">
+              <span className="text-xs font-bold text-[#34D399] uppercase tracking-wider flex items-center gap-2">
+                <Eye className="w-4 h-4" /> Evidence Clip ({incident.start_seconds.toFixed(1)}s - {incident.end_seconds.toFixed(1)}s)
+              </span>
+              {incident.face_blur_applied && (
+                <span className="text-[10px] bg-[#1F3A2E] text-[#34D399] px-2 py-0.5 rounded">
+                  Privacy Face Blur Active
+                </span>
+              )}
+            </div>
 
-      {/* Simulated Response Protocol Modal */}
-      <SimulatedResponseModal
-        isOpen={simulatedModalOpen}
-        incident={incident}
-        onConfirm={handleSimulatedResponse}
-        onCancel={() => setSimulatedModalOpen(false)}
-        isLoading={actionLoading}
-      />
+            <div className="aspect-video bg-black flex items-center justify-center">
+              {incident.evidence_clip_path ? (
+                <video
+                  src={incident.evidence_clip_path}
+                  controls
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <div className="text-center text-xs text-[#9CA3AF] p-8">
+                  Evidence clip not available for synthetic drill events. Review observable notes below.
+                </div>
+              )}
+            </div>
+
+            {/* Thumbnail Keyframes Gallery */}
+            {incident.thumbnail_paths && incident.thumbnail_paths.length > 0 && (
+              <div className="p-4 bg-[#0E1E17] border-t border-[#1F3A2E] space-y-2">
+                <span className="text-[11px] font-bold text-[#9CA3AF] uppercase">
+                  OpenCV Extracted Keyframes
+                </span>
+                <div className="grid grid-cols-3 gap-2">
+                  {incident.thumbnail_paths.map((thumbUrl, idx) => (
+                    <img
+                      key={idx}
+                      src={thumbUrl}
+                      alt={`Thumbnail ${idx + 1}`}
+                      className="rounded border border-[#1F3A2E] object-cover h-20 w-full"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* AI Observable Description */}
+          <div className="bg-[#12241C] border border-[#1F3A2E] rounded-lg p-5 space-y-3">
+            <h3 className="text-xs font-bold text-[#34D399] uppercase tracking-wider">
+              Objective Observable Behavior Description
+            </h3>
+            <p className="text-xs text-[#ECFDF5] leading-relaxed bg-[#0B1712] p-3.5 rounded border border-[#1F3A2E]">
+              {incident.description}
+            </p>
+
+            <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider pt-2">
+              Uncertainty Notes & Limitations
+            </h3>
+            <p className="text-xs text-[#D1D5DB] leading-relaxed bg-[#0B1712] p-3.5 rounded border border-[#1F3A2E]">
+              {incident.uncertainty_notes}
+            </p>
+
+            {incident.visible_distress_cues.length > 0 && (
+              <div className="pt-2">
+                <span className="text-[11px] font-bold text-[#9CA3AF] uppercase block mb-1.5">
+                  Observed Physical Distress Indicators:
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {incident.visible_distress_cues.map((cue, idx) => (
+                    <span key={idx} className="bg-[#1F3A2E] text-[#34D399] px-2.5 py-1 rounded text-xs">
+                      {cue}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Col: Metadata, Review Actions & Audit Trail */}
+        <div className="space-y-5">
+          {/* Metadata Card */}
+          <div className="bg-[#12241C] border border-[#1F3A2E] rounded-lg p-5 space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b border-[#1F3A2E] pb-3">
+              <span className="font-bold text-[#34D399] uppercase">Status</span>
+              <span className={`px-2.5 py-1 rounded text-[11px] font-bold uppercase ${
+                incident.status === 'VERIFIED'
+                  ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                  : incident.status === 'DISMISSED'
+                  ? 'bg-gray-800 text-gray-300'
+                  : 'bg-amber-950 text-amber-300 border border-amber-800'
+              }`}>
+                {incident.status}
+              </span>
+            </div>
+
+            <div className="space-y-2 text-[#9CA3AF]">
+              <div>
+                <span className="uppercase text-[10px] font-bold block text-[#6B7280]">Source</span>
+                <span className="font-semibold text-[#ECFDF5]">{incident.source}</span>
+              </div>
+              <div>
+                <span className="uppercase text-[10px] font-bold block text-[#6B7280]">Category</span>
+                <span className="font-semibold text-[#ECFDF5]">{incident.event_category}</span>
+              </div>
+              <div>
+                <span className="uppercase text-[10px] font-bold block text-[#6B7280]">Camera Location</span>
+                <span className="font-semibold text-[#ECFDF5]">{incident.camera_id} &bull; {incident.registered_camera_location}</span>
+              </div>
+              <div>
+                <span className="uppercase text-[10px] font-bold block text-[#6B7280]">Confidence (Visual Clarity)</span>
+                <span className="font-semibold text-[#34D399]">{Math.round(incident.confidence * 100)}%</span>
+              </div>
+              {incident.dismiss_reason && (
+                <div className="bg-gray-900 p-2 rounded text-gray-300">
+                  <span className="uppercase text-[10px] font-bold block text-gray-500">Dismissal Reason</span>
+                  {incident.dismiss_reason}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Operator Action Panel */}
+          <div className="bg-[#12241C] border border-[#1F3A2E] rounded-lg p-5 space-y-3">
+            <h4 className="text-xs font-bold text-[#34D399] uppercase tracking-wider">
+              Operator Review Controls
+            </h4>
+
+            <div className="space-y-2">
+              <button
+                onClick={() => handleReviewAction('VERIFY')}
+                className="w-full flex items-center justify-center gap-2 bg-[#34D399] hover:bg-[#10B981] text-[#0B1712] font-bold py-2 px-3 rounded text-xs transition-colors"
+              >
+                <CheckCircle2 className="w-4 h-4" /> Mark as Verified Incident
+              </button>
+
+              <button
+                onClick={() => handleReviewAction('DISMISS')}
+                className="w-full flex items-center justify-center gap-2 bg-[#0B1712] hover:bg-red-950 text-red-300 border border-red-800/40 py-2 px-3 rounded text-xs transition-colors"
+              >
+                <XCircle className="w-4 h-4" /> Dismiss Flag with Justification
+              </button>
+
+              <button
+                onClick={() => handleReviewAction('ESCALATE')}
+                className="w-full flex items-center justify-center gap-2 bg-[#1F3A2E] hover:bg-[#2D5543] text-amber-300 py-2 px-3 rounded text-xs transition-colors"
+              >
+                <AlertTriangle className="w-4 h-4" /> Escalate for Senior Review
+              </button>
+            </div>
+
+            {/* Simulated Alarm Trigger (Strictly locked to Verified incidents only!) */}
+            <div className="pt-3 border-t border-[#1F3A2E] space-y-1.5">
+              <span className="text-[10px] font-bold text-[#6B7280] uppercase block">
+                Safety Simulation Action:
+              </span>
+              <button
+                onClick={() => handleReviewAction('APPROVE_ALARM')}
+                disabled={incident.status !== 'VERIFIED' || incident.alarm_approved}
+                className="w-full flex items-center justify-center gap-2 bg-red-900/80 hover:bg-red-800 text-white font-bold py-2.5 px-3 rounded text-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+              >
+                <Bell className="w-4 h-4" />
+                {incident.alarm_approved ? 'Simulated Alarm Already Dispatched' : 'Approve Simulated Alarm'}
+              </button>
+              <span className="text-[10px] text-[#9CA3AF] block leading-tight">
+                {incident.status !== 'VERIFIED'
+                  ? '🔒 Requires incident to be VERIFIED first before simulated alarm can be approved.'
+                  : 'SIMULATED, no real alarm or emergency service is connected.'}
+              </span>
+            </div>
+          </div>
+
+          {/* Audit History Card */}
+          <div className="bg-[#12241C] border border-[#1F3A2E] rounded-lg p-5 space-y-3">
+            <h4 className="text-xs font-bold text-[#34D399] uppercase tracking-wider flex items-center gap-2">
+              <Clock className="w-4 h-4" /> Incident Audit History
+            </h4>
+            <div className="space-y-2 text-xs">
+              {auditLogs.length === 0 ? (
+                <div className="text-[#6B7280] text-[11px]">No audit logs recorded for this entity yet.</div>
+              ) : (
+                auditLogs.map((log) => (
+                  <div key={log.id} className="bg-[#0B1712] p-2.5 rounded border border-[#1F3A2E] text-[11px] space-y-1">
+                    <div className="flex justify-between text-[#34D399] font-semibold">
+                      <span>{log.action}</span>
+                      <span className="text-[#6B7280]">{new Date(log.created_at).toLocaleTimeString()}</span>
+                    </div>
+                    <div className="text-[#9CA3AF]">
+                      Actor: {log.user_id} ({log.user_role}) &bull; Outcome: {log.outcome}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

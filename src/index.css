@@ -4,31 +4,29 @@
 
 @layer base {
   body {
-    @apply bg-app-bg text-slateText-main font-sans min-h-screen text-sm;
-    color: #1F2937;
-    background-color: #F4F6F8;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* Custom scrollbar for enterprise feel */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #F1F5F9;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
-    border-radius: 3px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
+    background-color: #0B1712;
+    color: #ECFDF5;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    margin: 0;
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+/* Custom scrollbars matching deep forest palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B1712;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1F3A2E;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2D5543;
 }
