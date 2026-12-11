@@ -9,7 +9,7 @@ Create and activate a workflow with these nodes:
 1. **Webhook**
    - HTTP method: `POST`
    - Path: `safegrid-candidate-notification`
-   - Response: respond immediately with HTTP 200 (or use a Respond to Webhook node).
+   - Response mode: **When Last Node Finishes**. This lets the webhook return a success response after the email node succeeds.
    - The backend sends JSON and an `X-Idempotency-Key` header. Use that key if you add downstream deduplication.
 2. **Email Send** (or your SMTP email node)
    - Add SMTP credentials in n8n's Credentials UI. Do not commit credentials or passwords.
