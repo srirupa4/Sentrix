@@ -68,14 +68,13 @@ export const GesturePanel: React.FC<GesturePanelProps> = ({
           <GestureStatus state={state} />
           <div className="bg-[#0A0F1E] border border-[#1E293B] rounded-md p-3 text-[11px] text-slate-300 space-y-1.5">
             <div className="font-semibold text-blue-400 uppercase text-[10px]">
-              Mapped Playback Commands (Stable-Frame + 1.5s Cooldown)
+              Review Controls (Stable-Frame + 1.5s Cooldown)
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-slate-400">
               <span><strong className="text-slate-200">Open Palm:</strong> Play</span>
               <span><strong className="text-slate-200">Closed Fist:</strong> Pause</span>
               <span><strong className="text-slate-200">Thumb Up:</strong> Next Candidate</span>
               <span><strong className="text-slate-200">Thumb Down:</strong> Prev Candidate</span>
-              <span><strong className="text-slate-200">Victory:</strong> Toggle Assist</span>
             </div>
             <div className="pt-1 flex items-center gap-1.5 text-[10px] text-slate-500">
               <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
