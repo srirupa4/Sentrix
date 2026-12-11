@@ -1,0 +1,510 @@
+{
+  "users": [
+    {
+      "uid": "usr-admin-01",
+      "displayName": "Chief Sarah Jenkins",
+      "email": "s.jenkins@safegrid.gov",
+      "role": "admin",
+      "createdAt": "2026-09-01T08:00:00Z",
+      "lastLoginAt": "2026-10-10T18:55:06.021Z"
+    },
+    {
+      "uid": "usr-op-01",
+      "displayName": "Officer Marcus Vance",
+      "email": "m.vance@safegrid.gov",
+      "role": "operator",
+      "createdAt": "2026-09-15T09:30:00Z",
+      "lastLoginAt": "2026-10-10T18:55:06.023Z"
+    },
+    {
+      "uid": "usr-view-01",
+      "displayName": "Auditor Elena Rostova",
+      "email": "e.rostova@safegrid.gov",
+      "role": "viewer",
+      "createdAt": "2026-10-01T10:00:00Z",
+      "lastLoginAt": "2026-10-10T18:55:06.023Z"
+    }
+  ],
+  "cameras": [
+    {
+      "cameraId": "CAM-101",
+      "name": "Downtown Civic Plaza - North Entrance",
+      "locationLabel": "Civic Center District, Zone 1",
+      "latitude": 37.7749,
+      "longitude": -122.4194,
+      "cameraType": "ptz",
+      "status": "online",
+      "isSimulated": true,
+      "lastActivity": "2 minutes ago",
+      "createdAt": "2026-09-10T08:00:00Z",
+      "updatedAt": "2026-10-10T18:55:06.023Z"
+    },
+    {
+      "cameraId": "CAM-102",
+      "name": "Metro Transit Terminal - Main Concourse",
+      "locationLabel": "Transit Hub Level 1",
+      "latitude": 37.7833,
+      "longitude": -122.4089,
+      "cameraType": "surveillance",
+      "status": "online",
+      "isSimulated": true,
+      "lastActivity": "Just now",
+      "createdAt": "2026-09-12T11:20:00Z",
+      "updatedAt": "2026-10-10T18:55:06.023Z"
+    },
+    {
+      "cameraId": "CAM-103",
+      "name": "City Hall Boulevard & 4th Avenue",
+      "locationLabel": "Public Way Intersection",
+      "latitude": 37.7794,
+      "longitude": -122.4172,
+      "cameraType": "traffic",
+      "status": "online",
+      "isSimulated": true,
+      "lastActivity": "1 minute ago",
+      "createdAt": "2026-09-15T14:45:00Z",
+      "updatedAt": "2026-10-10T18:55:06.023Z"
+    },
+    {
+      "cameraId": "CAM-104",
+      "name": "Riverfront Boardwalk - Pier 14 Access",
+      "locationLabel": "Waterfront Perimeter",
+      "latitude": 37.7915,
+      "longitude": -122.3922,
+      "cameraType": "dome",
+      "status": "maintenance",
+      "isSimulated": true,
+      "lastActivity": "3 hours ago",
+      "createdAt": "2026-09-20T09:00:00Z",
+      "updatedAt": "2026-10-10T18:55:06.023Z"
+    },
+    {
+      "cameraId": "CAM-105",
+      "name": "Financial District Pedestrian Mall",
+      "locationLabel": "Market Corridor, Zone 3",
+      "latitude": 37.7897,
+      "longitude": -122.4011,
+      "cameraType": "surveillance",
+      "status": "online",
+      "isSimulated": true,
+      "lastActivity": "4 minutes ago",
+      "createdAt": "2026-09-25T16:10:00Z",
+      "updatedAt": "2026-10-10T18:55:06.023Z"
+    }
+  ],
+  "incidents": [
+    {
+      "incidentId": "INC-2026-2204",
+      "cameraId": "CAM-104",
+      "cameraName": "Riverfront Boardwalk - Pier 14 Access",
+      "locationLabel": "Waterfront Perimeter",
+      "latitude": 37.7915,
+      "longitude": -122.3922,
+      "eventType": "unattended_object",
+      "eventTimestamp": "2026-10-10T18:56:39.437Z",
+      "detectionSource": "demo",
+      "verificationStatus": "verified",
+      "responseStatus": "simulated_dispatched",
+      "reviewPriority": "high",
+      "evidenceReference": "EVD-3877",
+      "aiAnalysisStatus": "completed",
+      "operatorNotes": "Automated demo event simulated at 12:26:39 AM by operator Chief Sarah Jenkins.\n[Simulated Response Executed] Authorized tactical mock drill protocol for field evaluation. (DEMO MODE — NO PHYSICAL DISPATCH)",
+      "isSimulated": true,
+      "createdAt": "2026-10-10T18:56:39.441Z",
+      "updatedAt": "2026-10-10T18:57:34.749Z",
+      "aiSummary": {
+        "summary": "Stationary physical object identified resting adjacent to public seating without an associated operator in immediate proximity for >15 minutes.",
+        "observedActivity": [
+          "Dark-colored medium rectangular parcel remaining on perimeter bench",
+          "Foot traffic proceeding normally without disruption around the object"
+        ],
+        "uncertainties": [
+          "Object internal contents cannot be determined through optical sensor",
+          "Owner may be within adjacent commercial establishment just out of frame"
+        ],
+        "reviewPriority": "medium",
+        "requiresHumanReview": true,
+        "modelUsed": "SafeGrid Rule-Based Demo Evaluator (Deterministic)",
+        "generatedAt": "2026-10-10T18:56:47.138Z"
+      }
+    },
+    {
+      "incidentId": "INC-2026-2616",
+      "cameraId": "CAM-101",
+      "cameraName": "Downtown Civic Plaza - North Entrance",
+      "locationLabel": "Civic Center District, Zone 1",
+      "latitude": 37.7749,
+      "longitude": -122.4194,
+      "eventType": "perimeter_breach",
+      "eventTimestamp": "2026-10-10T18:55:06.210Z",
+      "detectionSource": "demo",
+      "verificationStatus": "verified",
+      "responseStatus": "simulated_dispatched",
+      "reviewPriority": "high",
+      "evidenceReference": "EVD-4655",
+      "aiAnalysisStatus": "not_requested",
+      "operatorNotes": "Test candidate event for automated integration test suite.",
+      "isSimulated": true,
+      "createdAt": "2026-10-10T18:55:06.211Z",
+      "updatedAt": "2026-10-10T18:55:06.223Z"
+    },
+    {
+      "incidentId": "INC-2026-001",
+      "cameraId": "CAM-102",
+      "cameraName": "Metro Transit Terminal - Main Concourse",
+      "locationLabel": "Transit Hub Level 1",
+      "latitude": 37.7833,
+      "longitude": -122.4089,
+      "eventType": "crowd_density",
+      "eventTimestamp": "2026-10-10T14:30:00Z",
+      "detectionSource": "demo",
+      "verificationStatus": "pending_review",
+      "responseStatus": "idle",
+      "reviewPriority": "high",
+      "evidenceReference": "EVD-9001",
+      "aiAnalysisStatus": "completed",
+      "aiSummary": {
+        "summary": "Demonstration video exhibits rapid pedestrian gathering along transit concourse platform area exceeding standard baseline density thresholds.",
+        "observedActivity": [
+          "Congestion observed near central turnstiles",
+          "Pedestrian flow rate reduced by approximately 65%",
+          "No physical damage or barrier disruption noted"
+        ],
+        "uncertainties": [
+          "Camera angle obscures eastern exit vestibule",
+          "Causative factor cannot be determined from optical feed alone"
+        ],
+        "reviewPriority": "high",
+        "requiresHumanReview": true,
+        "modelUsed": "gemini-1.5-pro-safety-evaluator",
+        "generatedAt": "2026-10-10T14:31:10Z"
+      },
+      "operatorNotes": "Initial automated alert flagged during evening rush window. Verification requested by Watch Desk.",
+      "isSimulated": true,
+      "createdAt": "2026-10-10T14:30:00Z",
+      "updatedAt": "2026-10-10T14:31:10Z"
+    },
+    {
+      "incidentId": "INC-2026-002",
+      "cameraId": "CAM-101",
+      "cameraName": "Downtown Civic Plaza - North Entrance",
+      "locationLabel": "Civic Center District, Zone 1",
+      "latitude": 37.7749,
+      "longitude": -122.4194,
+      "eventType": "perimeter_breach",
+      "eventTimestamp": "2026-10-10T11:15:00Z",
+      "detectionSource": "demo",
+      "verificationStatus": "verified",
+      "responseStatus": "escalated",
+      "reviewPriority": "high",
+      "evidenceReference": "EVD-9002",
+      "aiAnalysisStatus": "completed",
+      "aiSummary": {
+        "summary": "Movement detected crossing after-hours restricted bollard barrier at the North Civic Plaza gate.",
+        "observedActivity": [
+          "Access point crossed outside authorized operational hours",
+          "Physical gate latch shows visual displacement"
+        ],
+        "uncertainties": [
+          "Lighting conditions under awning introduce partial glare",
+          "Optical feed does not identify personnel or credentials"
+        ],
+        "reviewPriority": "high",
+        "requiresHumanReview": true,
+        "modelUsed": "gemini-1.5-pro-safety-evaluator",
+        "generatedAt": "2026-10-10T11:16:00Z"
+      },
+      "operatorNotes": "Verified by Officer Marcus Vance. Guard post alerted via internal safety intercom.",
+      "isSimulated": true,
+      "createdAt": "2026-10-10T11:15:00Z",
+      "updatedAt": "2026-10-10T11:22:00Z"
+    },
+    {
+      "incidentId": "INC-2026-003",
+      "cameraId": "CAM-103",
+      "cameraName": "City Hall Boulevard & 4th Avenue",
+      "locationLabel": "Public Way Intersection",
+      "latitude": 37.7794,
+      "longitude": -122.4172,
+      "eventType": "unattended_object",
+      "eventTimestamp": "2026-10-10T09:40:00Z",
+      "detectionSource": "demo",
+      "verificationStatus": "pending_review",
+      "responseStatus": "idle",
+      "reviewPriority": "medium",
+      "evidenceReference": "EVD-9003",
+      "aiAnalysisStatus": "not_requested",
+      "operatorNotes": "Package observed stationary on transit bench for over 25 minutes.",
+      "isSimulated": true,
+      "createdAt": "2026-10-10T09:40:00Z",
+      "updatedAt": "2026-10-10T09:40:00Z"
+    },
+    {
+      "incidentId": "INC-2026-004",
+      "cameraId": "CAM-105",
+      "cameraName": "Financial District Pedestrian Mall",
+      "locationLabel": "Market Corridor, Zone 3",
+      "latitude": 37.7897,
+      "longitude": -122.4011,
+      "eventType": "motion_anomaly",
+      "eventTimestamp": "2026-10-09T22:15:00Z",
+      "detectionSource": "demo",
+      "verificationStatus": "dismissed",
+      "responseStatus": "closed",
+      "reviewPriority": "low",
+      "aiAnalysisStatus": "completed",
+      "aiSummary": {
+        "summary": "Abrupt motion sensor trigger verified as street maintenance sweeper vehicle crossing zone.",
+        "observedActivity": [
+          "Scheduled municipal cleaning utility observed",
+          "No unauthorized pedestrian or vehicle hazard"
+        ],
+        "uncertainties": [
+          "Reflective vest caused optical flare on lens"
+        ],
+        "reviewPriority": "low",
+        "requiresHumanReview": true,
+        "modelUsed": "gemini-1.5-pro-safety-evaluator",
+        "generatedAt": "2026-10-09T22:18:00Z"
+      },
+      "operatorNotes": "Routine cleaning contractor. Dismissed and closed by Officer Marcus Vance.",
+      "isSimulated": true,
+      "createdAt": "2026-10-09T22:15:00Z",
+      "updatedAt": "2026-10-09T22:25:00Z"
+    }
+  ],
+  "evidence": [
+    {
+      "evidenceId": "EVD-3877",
+      "incidentId": "INC-2026-2204",
+      "cameraId": "CAM-104",
+      "storageReference": "evidence/inc-2026-2204_sample.mp4",
+      "mediaType": "video/mp4",
+      "processingStatus": "ready",
+      "isSimulated": true,
+      "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=640&q=80",
+      "durationSeconds": 15,
+      "fileSizeBytes": 2500000,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "extractedFrames": [
+        "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=480&q=80",
+        "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=480&q=80"
+      ],
+      "createdAt": "2026-10-10T18:56:39.437Z"
+    },
+    {
+      "evidenceId": "EVD-4655",
+      "incidentId": "INC-2026-2616",
+      "cameraId": "CAM-101",
+      "storageReference": "evidence/inc-2026-2616_sample.mp4",
+      "mediaType": "video/mp4",
+      "processingStatus": "ready",
+      "isSimulated": true,
+      "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=640&q=80",
+      "durationSeconds": 15,
+      "fileSizeBytes": 2500000,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "extractedFrames": [
+        "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=480&q=80",
+        "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=480&q=80"
+      ],
+      "createdAt": "2026-10-10T18:55:06.210Z"
+    },
+    {
+      "evidenceId": "EVD-9001",
+      "incidentId": "INC-2026-001",
+      "cameraId": "CAM-102",
+      "storageReference": "evidence/demo_crowd_surge.mp4",
+      "mediaType": "video/mp4",
+      "processingStatus": "ready",
+      "isSimulated": true,
+      "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=640&q=80",
+      "durationSeconds": 15,
+      "fileSizeBytes": 2450000,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "extractedFrames": [
+        "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=480&q=80",
+        "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=480&q=80"
+      ],
+      "createdAt": "2026-10-10T14:30:00Z"
+    },
+    {
+      "evidenceId": "EVD-9002",
+      "incidentId": "INC-2026-002",
+      "cameraId": "CAM-101",
+      "storageReference": "evidence/demo_perimeter_breach.mp4",
+      "mediaType": "video/mp4",
+      "processingStatus": "ready",
+      "isSimulated": true,
+      "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=640&q=80",
+      "durationSeconds": 12,
+      "fileSizeBytes": 1980000,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "extractedFrames": [
+        "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=480&q=80"
+      ],
+      "createdAt": "2026-10-10T11:15:00Z"
+    },
+    {
+      "evidenceId": "EVD-9003",
+      "incidentId": "INC-2026-003",
+      "cameraId": "CAM-103",
+      "storageReference": "evidence/demo_unattended_bag.mp4",
+      "mediaType": "video/mp4",
+      "processingStatus": "ready",
+      "isSimulated": true,
+      "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=640&q=80",
+      "durationSeconds": 18,
+      "fileSizeBytes": 3100000,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "extractedFrames": [
+        "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=480&q=80"
+      ],
+      "createdAt": "2026-10-10T09:40:00Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "actorId": "usr-admin-01",
+      "actorName": "Chief Sarah Jenkins",
+      "actorEmail": "s.jenkins@safegrid.gov",
+      "action": "incident.simulated_response",
+      "entityType": "incident",
+      "entityId": "INC-2026-2204",
+      "outcome": "success",
+      "reason": "SIMULATED RESPONSE: Authorized tactical mock drill protocol for field evaluation. (Demo mode warning acknowledged)",
+      "metadata": {
+        "isSimulated": true,
+        "warningNotice": "DEMO MODE — SIMULATED RESPONSE ONLY. NO PHYSICAL ALARM OR EMERGENCY DISPATCH."
+      },
+      "auditId": "AUD-654751",
+      "timestamp": "2026-10-10T18:57:34.751Z"
+    },
+    {
+      "actorId": "usr-admin-01",
+      "actorName": "Chief Sarah Jenkins",
+      "actorEmail": "s.jenkins@safegrid.gov",
+      "action": "incident.verified",
+      "entityType": "incident",
+      "entityId": "INC-2026-2204",
+      "outcome": "success",
+      "reason": "Operator checked optical stream and confirmed package on bench.",
+      "auditId": "AUD-646437",
+      "timestamp": "2026-10-10T18:57:26.437Z"
+    },
+    {
+      "actorId": "usr-admin-01",
+      "actorName": "Chief Sarah Jenkins",
+      "actorEmail": "s.jenkins@safegrid.gov",
+      "action": "ai.summary_requested",
+      "entityType": "incident",
+      "entityId": "INC-2026-2204",
+      "outcome": "success",
+      "reason": "Generated structured neutral summary using SafeGrid Rule-Based Demo Evaluator (Deterministic)",
+      "auditId": "AUD-607139",
+      "timestamp": "2026-10-10T18:56:47.139Z"
+    },
+    {
+      "actorId": "system-ingestion-worker",
+      "actorName": "Ingestion Pipeline Service",
+      "actorEmail": "pipeline@safegrid.internal",
+      "action": "incident.created",
+      "entityType": "incident",
+      "entityId": "INC-2026-2204",
+      "outcome": "success",
+      "reason": "Ingested unattended_object event from camera CAM-104 (source: demo)",
+      "metadata": {
+        "evidenceId": "EVD-3877",
+        "isSimulated": true
+      },
+      "auditId": "AUD-599443",
+      "timestamp": "2026-10-10T18:56:39.443Z"
+    },
+    {
+      "actorId": "usr-op-01",
+      "actorName": "Officer Marcus Vance",
+      "actorEmail": "m.vance@safegrid.gov",
+      "action": "incident.verified",
+      "entityType": "incident",
+      "entityId": "INC-2026-001",
+      "outcome": "success",
+      "reason": "Confirmed visual verification during automated test execution",
+      "auditId": "AUD-506225",
+      "timestamp": "2026-10-10T18:55:06.225Z"
+    },
+    {
+      "actorId": "system-ingestion-worker",
+      "actorName": "Ingestion Pipeline Service",
+      "actorEmail": "pipeline@safegrid.internal",
+      "action": "incident.created",
+      "entityType": "incident",
+      "entityId": "INC-2026-2616",
+      "outcome": "success",
+      "reason": "Ingested perimeter_breach event from camera CAM-101 (source: demo)",
+      "metadata": {
+        "evidenceId": "EVD-4655",
+        "isSimulated": true
+      },
+      "auditId": "AUD-506211",
+      "timestamp": "2026-10-10T18:55:06.212Z"
+    },
+    {
+      "auditId": "AUD-8001",
+      "actorId": "usr-admin-01",
+      "actorName": "Chief Sarah Jenkins",
+      "actorEmail": "s.jenkins@safegrid.gov",
+      "action": "system.demo_seed",
+      "entityType": "system",
+      "entityId": "SYSTEM-ROOT",
+      "timestamp": "2026-10-10T08:00:00Z",
+      "outcome": "success",
+      "reason": "Initialized deterministic demo dataset for shift evaluation"
+    },
+    {
+      "auditId": "AUD-8002",
+      "actorId": "usr-op-01",
+      "actorName": "Officer Marcus Vance",
+      "actorEmail": "m.vance@safegrid.gov",
+      "action": "incident.verified",
+      "entityType": "incident",
+      "entityId": "INC-2026-002",
+      "timestamp": "2026-10-10T11:20:00Z",
+      "outcome": "success",
+      "reason": "Reviewed optical evidence and confirmed after-hours restricted bollard breach"
+    },
+    {
+      "auditId": "AUD-8003",
+      "actorId": "usr-op-01",
+      "actorName": "Officer Marcus Vance",
+      "actorEmail": "m.vance@safegrid.gov",
+      "action": "incident.escalated",
+      "entityType": "incident",
+      "entityId": "INC-2026-002",
+      "timestamp": "2026-10-10T11:22:00Z",
+      "outcome": "success",
+      "reason": "Escalated to local zone dispatch for onsite inspection"
+    },
+    {
+      "auditId": "AUD-8004",
+      "actorId": "usr-op-01",
+      "actorName": "Officer Marcus Vance",
+      "actorEmail": "m.vance@safegrid.gov",
+      "action": "incident.dismissed",
+      "entityType": "incident",
+      "entityId": "INC-2026-004",
+      "timestamp": "2026-10-09T22:25:00Z",
+      "outcome": "success",
+      "reason": "Confirmed scheduled sanitation sweeper vehicle; dismissed false alert"
+    }
+  ]
+}

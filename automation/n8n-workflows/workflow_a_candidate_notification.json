@@ -1,0 +1,73 @@
+{
+  "name": "SafeGrid Workflow A - Candidate Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "safegrid-candidate-notification",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-a",
+      "name": "Candidate Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst body = $input.first().json.body || $input.first().json;\nconst headers = $input.first().json.headers || {};\nif (!body.incident_id || !body.idempotency_key) {\n  throw new Error('Invalid candidate payload: missing incident_id or idempotency_key');\n}\nconst staticData = $getWorkflowStaticData('global');\nstaticData.seenKeys = staticData.seenKeys || {};\nif (staticData.seenKeys[body.idempotency_key]) {\n  return [{ json: { deduplicated: true, ...body } }];\n}\nstaticData.seenKeys[body.idempotency_key] = Date.now();\nreturn [{ json: { deduplicated: false, ...body, signature_present: Boolean(headers['x-safegrid-signature']) } }];"
+      },
+      "id": "validate-dedup-a",
+      "name": "Validate Payload & Deduplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.deduplicated }}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "if-not-dup-a",
+      "name": "If Not Duplicate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SAFEGRID_BACKEND_URL || 'http://backend:8000' }}/api/v1/automation/simulated-notify",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"incident_id\": $json.incident_id, \"recipient_role\": \"REVIEWER\", \"message\": \"New AI candidate \" + ($json.incident_code || $json.incident_id) + \" requires human review (\" + $json.event_category + \").\" } }}"
+      },
+      "id": "notify-reviewer-a",
+      "name": "Notify Authorised Reviewer (Simulated)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [940, 240]
+    }
+  ],
+  "connections": {
+    "Candidate Webhook Trigger": {
+      "main": [[{"node": "Validate Payload & Deduplicate", "type": "main", "index": 0}]]
+    },
+    "Validate Payload & Deduplicate": {
+      "main": [[{"node": "If Not Duplicate", "type": "main", "index": 0}]]
+    },
+    "If Not Duplicate": {
+      "main": [[{"node": "Notify Authorised Reviewer (Simulated)", "type": "main", "index": 0}]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["safegrid", "candidate-notification"]
+}

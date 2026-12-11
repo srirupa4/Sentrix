@@ -6,14 +6,16 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n \"backend,frontend\" -c \"blue,green\" \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:client": "vite",
-    "dev:server": "uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload",
-    "build": "tsc && vite build",
+    "dev:client": "vite frontend",
+    "dev:server": "uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload",
+    "build": "cd frontend && ..\\node_modules\\.bin\\tsc --noEmit && ..\\node_modules\\.bin\\vite build",
     "test": "pytest"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
+    "@mediapipe/tasks-vision": "^1.3.0",
     "@types/leaflet": "^1.9.22",
+    "axios": "^1.22.0",
     "clsx": "^2.1.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

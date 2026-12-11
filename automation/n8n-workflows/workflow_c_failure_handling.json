@@ -1,0 +1,59 @@
+{
+  "name": "SafeGrid Workflow C - Failure Handling & Retry",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "safegrid-failure-handler",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-c",
+      "name": "Notification Failure Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst attempt = Number(body.attempt_count || 1);\nconst maxRetries = Number(body.max_retries || 3);\nconst nextStatus = attempt < maxRetries ? 'RETRYING' : 'FAILED';\nreturn [{ json: { ...body, attempt_count: attempt, next_status: nextStatus } }];"
+      },
+      "id": "evaluate-retry-c",
+      "name": "Evaluate Retry Policy & Deduplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SAFEGRID_BACKEND_URL || 'http://backend:8000' }}/api/v1/automation/webhooks/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-SafeGrid-Signature", "value": "={{ $json.callback_signature || '' }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"execution_id\": $execution.id, \"workflow_name\": \"WORKFLOW_C_FAILURE_HANDLING\", \"incident_id\": $json.incident_id, \"notification_id\": $json.notification_id, \"idempotency_key\": $json.idempotency_key, \"status\": $json.next_status, \"attempt_count\": $json.attempt_count, \"error_message\": $json.error_message || \"Delivery failure recorded\" } }}"
+      },
+      "id": "record-status-c",
+      "name": "Record Final Status to FastAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Notification Failure Trigger": {
+      "main": [[{"node": "Evaluate Retry Policy & Deduplicate", "type": "main", "index": 0}]]
+    },
+    "Evaluate Retry Policy & Deduplicate": {
+      "main": [[{"node": "Record Final Status to FastAPI", "type": "main", "index": 0}]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["safegrid", "failure-handling"]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "SafeGrid Workflow B - Human-Approved Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "safegrid-approved-notification",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-b",
+      "name": "Approved Review Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nif (body.status !== 'CONFIRMED' || !body.approved_by) {\n  throw new Error('Safety Guard: Unverified AI candidates cannot trigger approved notification.');\n}\nreturn [{ json: body }];"
+      },
+      "id": "verify-human-approval-b",
+      "name": "Verify Human Confirmation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SAFEGRID_BACKEND_URL || 'http://backend:8000' }}/api/v1/automation/simulated-notify",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"incident_id\": $json.incident_id, \"recipient_role\": \"ADMIN\", \"message\": \"SIMULATED DISPATCH: Reviewer \" + $json.approved_by + \" confirmed incident \" + ($json.incident_code || $json.incident_id) + \". No real external authority connected.\" } }}"
+      },
+      "id": "simulated-notify-b",
+      "name": "Execute Simulated Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Approved Review Webhook Trigger": {
+      "main": [[{"node": "Verify Human Confirmation", "type": "main", "index": 0}]]
+    },
+    "Verify Human Confirmation": {
+      "main": [[{"node": "Execute Simulated Notification", "type": "main", "index": 0}]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["safegrid", "approved-notification"]
+}

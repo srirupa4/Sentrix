@@ -58,12 +58,15 @@ async def review_incident(
     if not incident:
         raise HTTPException(status_code=404, detail="Incident not found.")
 
-    updated_incident = incident_service.process_review_action(
+    updated_incident = incident_service.process_legacy_action(
         db=db,
         incident=incident,
-        action_payload=action_payload,
+        action=action_payload.action,
+        notes=action_payload.reason_or_notes,
         user_id=current_user.get("username", "operator"),
-        user_role=current_user.get("role", "Operator")
+        user_role=current_user.get("role", "OPERATOR"),
+        reviewer_name=current_user.get("name", current_user.get("username", "Operator")),
+        reviewer_db_id=current_user.get("uid") or None,
     )
 
     # Broadcast notification

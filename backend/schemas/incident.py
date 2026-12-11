@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import List, Optional, Literal
 from pydantic import BaseModel, Field, ConfigDict
 
-IncidentStatus = Literal["PENDING_REVIEW", "VERIFIED", "ESCALATED", "DISMISSED", "CLOSED"]
+IncidentStatus = Literal["PENDING_REVIEW", "CONFIRMED", "INCONCLUSIVE", "VERIFIED", "ESCALATED", "DISMISSED", "CLOSED"]
 IncidentSource = Literal["UPLOADED_VIDEO_AI_ANALYSIS", "MANUAL_DEMO_EVENT"]
 
 class IncidentBase(BaseModel):
@@ -29,7 +29,7 @@ class IncidentCreate(IncidentBase):
     pass
 
 class IncidentReviewAction(BaseModel):
-    action: Literal["VERIFY", "DISMISS", "ESCALATE", "CLOSE", "APPROVE_ALARM"]
+    action: Literal["VERIFY", "CONFIRM", "DISMISS", "INCONCLUSIVE", "ESCALATE", "CLOSE", "APPROVE_ALARM"]
     reason_or_notes: Optional[str] = Field(None, description="Mandatory for DISMISS, optional for others")
 
 class ManualDemoEventCreate(BaseModel):

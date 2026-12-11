@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from backend.database import get_db
 from backend.models.user import User
-from backend.services.auth_service import hash_password, create_jwt_token, get_current_user
+from backend.services.auth_service import verify_password, create_jwt_token, get_current_user
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -21,7 +21,7 @@ class LoginResponse(BaseModel):
 @router.post("/login", response_model=LoginResponse)
 def login(creds: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter_by(username=creds.username).first()
-    if not user or user.hashed_password != hash_password(creds.password):
+    if not user or not verify_password(creds.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password."

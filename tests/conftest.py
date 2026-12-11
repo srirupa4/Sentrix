@@ -5,7 +5,8 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.database import Base, get_db
-from backend.main import app
+import backend.app.main as app_main
+from backend.app.main import app, seed_initial_data
 
 # Create in-memory SQLite database for isolated test execution
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
@@ -20,6 +21,8 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_db():
     Base.metadata.create_all(bind=engine)
+    app_main.engine = engine
+    app_main.SessionLocal = TestingSessionLocal
     yield
     Base.metadata.drop_all(bind=engine)
 

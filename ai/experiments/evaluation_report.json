@@ -1,0 +1,26 @@
+{
+  "model_version": "temporal-anomaly-v1",
+  "architecture": "TemporalAnomalyNet (PyTorch 1D-Conv + MIL)",
+  "weights_path": "ai\\models\\weights\\temporal_anomaly_v1.pt",
+  "dataset_evaluated": "Synthetic Held-Out Motion/Feature Benchmark (UCF-Crime raw footage not mounted locally)",
+  "is_synthetic_benchmark": true,
+  "test_videos_count": 24,
+  "segments_evaluated": 768,
+  "threshold": 0.5,
+  "metrics": {
+    "roc_auc": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "false_positive_rate": 0.0,
+    "processing_latency_ms_per_segment": 0.0123
+  },
+  "confusion_matrix": {
+    "tn": 699,
+    "fp": 0,
+    "fn": 0,
+    "tp": 69
+  },
+  "evaluated_at": "2026-12-11T06:07:28.511939+00:00",
+  "disclaimer": "Model metrics reflect held-out evaluation on the stated dataset only. Anomaly scores are NOT proof of wrongdoing and require human reviewer verification."
+}
