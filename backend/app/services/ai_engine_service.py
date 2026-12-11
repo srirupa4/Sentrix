@@ -83,30 +83,13 @@ class AIEngineService:
             result = self._enrich_with_gemini_optional(video_path, result)
             return result, model_version
         except Exception as exc:
-            logger.warning("PyTorch video decode fallback triggered for %s: %s", video_path, exc)
-            # Graceful fallback for unreadable synthetic test bytes
-            dur = max(duration_seconds or 15.0, 10.0)
-            fallback = GeminiAnalysisResult(
-                events=[
-                    FlaggedEvent(
-                        start_seconds=round(dur * 0.25, 1),
-                        end_seconds=round(dur * 0.50, 1),
-                        category="GENERAL_VIDEO_ANOMALY",
-                        observable_description=(
-                            "Video stream could not be decoded into multi-frame tensors; "
-                            "flagged as low-confidence fallback candidate for manual inspection."
-                        ),
-                        people_involved_count=0,
-                        visible_distress_cues=["fallback_unverified_stream"],
-                        confidence=0.42,
-                        uncertainty_notes="Frame decoding fell back due to minimal/synthetic container stream.",
-                        recommended_review_priority="low",
-                    )
-                ],
-                overall_summary="Minimal/fallback video inspection completed; human review required.",
-                limitations="Stream lacked multi-frame decoded imagery for full PyTorch temporal scoring.",
-            )
-            return fallback, self.model_version
+            # A decode/model failure is not a visual observation. Do not create
+            # a candidate from unavailable or unreadable footage.
+            logger.exception("Video analysis failed for %s", video_path)
+            raise RuntimeError(
+                "Video analysis could not be completed. Check that the uploaded video "
+                "is readable and the inference dependencies/model are available."
+            ) from exc
 
 
 ai_engine_service = AIEngineService()

@@ -11,7 +11,6 @@ const ACTION_LABELS: Record<string, string> = {
   PAUSE_VIDEO: 'Pause Video',
   NEXT_CANDIDATE: 'Next Candidate',
   PREVIOUS_CANDIDATE: 'Previous Candidate',
-  TOGGLE_GESTURE_ASSIST: 'Toggle Gesture Assist',
   IDLE: 'Waiting for Gesture',
 };
 
