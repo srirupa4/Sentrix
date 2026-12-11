@@ -257,7 +257,13 @@ class N8NAutomationService:
             logger.error("n8n webhook is not configured; candidate email was not sent.")
             return exec_rec
 
-        url = f"{webhook_base}/{webhook_path}"
+        # Accept either a complete n8n production webhook URL or a base URL.
+        # If the configured URL already contains the final /webhook/<path>, use it
+        # as-is; only append the legacy path to a base URL.
+        if "/webhook/" in webhook_base:
+            url = webhook_base
+        else:
+            url = f"{webhook_base}/{webhook_path}"
         raw_body = json.dumps(payload).encode("utf-8")
         headers = {
             "Content-Type": "application/json",
