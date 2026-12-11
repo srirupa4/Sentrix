@@ -10,8 +10,10 @@ export const GestureAssistPage: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const playerRef = useRef<HTMLVideoElement | null>(null);
 
-  const activeVideo = videos.find((v) => v.signed_stream_url);
   const currentCandidate = incidents[candidateIdx] || null;
+  const activeVideo =
+    videos.find((v) => v.id === currentCandidate?.video_id && v.signed_stream_url) ||
+    videos.find((v) => v.signed_stream_url);
 
   const gesture = useGestureRecognition({
     onPlay: () => {
@@ -38,10 +40,10 @@ export const GestureAssistPage: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-white">
-          Gesture Assist Control Studio
+          Gesture-Assisted Incident Review
         </h1>
         <p className="text-xs text-slate-400 mt-1">
-          Hands-free MediaPipe Gesture Recognizer for local video playback control. OFF by default; no webcam video is stored.
+          Use hand gestures to play/pause footage and move between review candidates. OFF by default; webcam frames stay local and are not stored.
         </p>
       </div>
 
