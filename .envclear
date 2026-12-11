@@ -1,0 +1,33 @@
+# SafeGrid AI - Environment Configuration
+APP_ENV=development
+APP_SECRET_KEY=replace_with_generated_secret
+
+# Database (PostgreSQL in Docker / production; SQLite fallback for zero-config local dev)
+DATABASE_URL=postgresql+psycopg://safegrid_user:CHANGE_ME@localhost:5432/safegrid_db
+POSTGRES_DB=safegrid_db
+POSTGRES_USER=safegrid_user
+POSTGRES_PASSWORD=CHANGE_ME
+
+# Redis & Celery
+REDIS_URL=redis://localhost:6379/0
+CELERY_ALWAYS_EAGER=false
+
+# Private Storage Paths
+STORAGE_DIR=./storage
+VIDEO_STORAGE_PATH=./storage/videos
+EVIDENCE_STORAGE_PATH=./storage/evidence
+
+# AI & Automation
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
+N8N_WEBHOOK_URL=http://localhost:5678/webhook
+N8N_WEBHOOK_SECRET=replace_with_generated_webhook_secret
+
+# UCF-Crime Research Dataset (local path outside repository)
+UCF_CRIME_ROOT_DIR=./ai/datasets/raw/ucf_crime
+
+# Limits & Retention
+MAX_UPLOAD_SIZE_MB=500
+MAX_DURATION_SECONDS=1800
+RETENTION_DAYS=30
+EVIDENCE_TOKEN_TTL_SECONDS=900
