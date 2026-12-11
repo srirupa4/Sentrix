@@ -78,7 +78,7 @@ export function useGestureRecognition({
       else if (action === 'NEXT_CANDIDATE') onNextCandidate();
       else if (action === 'PREVIOUS_CANDIDATE') onPreviousCandidate();
     },
-    [onPlay, onPause, onNextCandidate, onPreviousCandidate, stopCamera]
+    [onPlay, onPause, onNextCandidate, onPreviousCandidate]
   );
 
   const startLoop = useCallback(() => {
@@ -87,7 +87,7 @@ export function useGestureRecognition({
       if (!videoEl || !streamRef.current) return;
 
       if (videoEl.readyState >= 2) {
-        let res;
+        let res: ReturnType<typeof gestureService.recognizeFrame>;
         try {
           res = gestureService.recognizeFrame(videoEl, performance.now());
         } catch (error: any) {
