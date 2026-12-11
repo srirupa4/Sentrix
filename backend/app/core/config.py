@@ -44,6 +44,7 @@ class Settings(BaseSettings):
 
     # Automation (n8n)
     N8N_WEBHOOK_URL: str = ""
+    APP_PUBLIC_URL: str = ""  # Public frontend origin used to build reviewer links
     N8N_WEBHOOK_SECRET: str = "safegrid-n8n-dev-webhook-secret"
     N8N_MAX_RETRIES: int = 3
 
