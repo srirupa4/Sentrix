@@ -3,7 +3,6 @@ export type SupportedGestureName =
   | 'Closed_Fist'
   | 'Thumb_Up'
   | 'Thumb_Down'
-  | 'Victory'
   | 'None';
 
 export type PlayerGestureAction =
@@ -11,7 +10,6 @@ export type PlayerGestureAction =
   | 'PAUSE_VIDEO'
   | 'NEXT_CANDIDATE'
   | 'PREVIOUS_CANDIDATE'
-  | 'TOGGLE_GESTURE_ASSIST'
   | 'IDLE';
 
 export type WebcamPermissionState = 'prompt' | 'granted' | 'denied' | 'unsupported';
