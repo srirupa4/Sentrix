@@ -6,7 +6,6 @@ const GESTURE_TO_ACTION: Record<SupportedGestureName, PlayerGestureAction> = {
   Closed_Fist: 'PAUSE_VIDEO',
   Thumb_Up: 'NEXT_CANDIDATE',
   Thumb_Down: 'PREVIOUS_CANDIDATE',
-  Victory: 'TOGGLE_GESTURE_ASSIST',
   None: 'IDLE',
 };
 
@@ -22,15 +21,24 @@ class GestureService {
       const vision = await FilesetResolver.forVisionTasks(
         'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm'
       );
-      const recognizer = await GestureRecognizer.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath:
-            'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',
-          delegate: 'GPU',
-        },
-        runningMode: 'VIDEO',
-        numHands: 1,
-      });
+      const modelAssetPath =
+        'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
+      let recognizer: GestureRecognizer;
+      try {
+        recognizer = await GestureRecognizer.createFromOptions(vision, {
+          baseOptions: { modelAssetPath, delegate: 'GPU' },
+          runningMode: 'VIDEO',
+          numHands: 1,
+        });
+      } catch (gpuError) {
+        // CPU fallback supports devices without WebGL/GPU delegate support.
+        console.warn('MediaPipe GPU delegate unavailable; retrying with CPU.', gpuError);
+        recognizer = await GestureRecognizer.createFromOptions(vision, {
+          baseOptions: { modelAssetPath, delegate: 'CPU' },
+          runningMode: 'VIDEO',
+          numHands: 1,
+        });
+      }
       this.recognizer = recognizer;
       return recognizer;
     })();
