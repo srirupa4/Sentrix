@@ -77,7 +77,6 @@ export function useGestureRecognition({
       else if (action === 'PAUSE_VIDEO') onPause();
       else if (action === 'NEXT_CANDIDATE') onNextCandidate();
       else if (action === 'PREVIOUS_CANDIDATE') onPreviousCandidate();
-      else if (action === 'TOGGLE_GESTURE_ASSIST') stopCamera();
     },
     [onPlay, onPause, onNextCandidate, onPreviousCandidate, stopCamera]
   );
@@ -88,7 +87,17 @@ export function useGestureRecognition({
       if (!videoEl || !streamRef.current) return;
 
       if (videoEl.readyState >= 2) {
-        const res = gestureService.recognizeFrame(videoEl, performance.now());
+        let res;
+        try {
+          res = gestureService.recognizeFrame(videoEl, performance.now());
+        } catch (error: any) {
+          setState((prev) => ({
+            ...prev,
+            errorMessage: error?.message || 'Gesture recognition stopped unexpectedly. Disable and re-enable Gesture Assist.',
+          }));
+          stopCamera();
+          return;
+        }
         if (res.gesture !== 'None' && res.confidence >= minConfidence) {
           if (stableCountRef.current.gesture === res.gesture) {
             stableCountRef.current.count += 1;
@@ -111,7 +120,6 @@ export function useGestureRecognition({
               lastAction: res.action,
             }));
             executePlayerAction(res.action);
-            if (res.action === 'TOGGLE_GESTURE_ASSIST') return;
           } else {
             setState((prev) => ({
               ...prev,
@@ -131,7 +139,7 @@ export function useGestureRecognition({
       rafRef.current = requestAnimationFrame(step);
     };
     rafRef.current = requestAnimationFrame(step);
-  }, [cooldownMs, executePlayerAction, minConfidence, stableFramesRequired]);
+  }, [cooldownMs, executePlayerAction, minConfidence, stableFramesRequired, stopCamera]);
 
   const toggleGestureAssist = useCallback(async () => {
     if (state.enabled) {
