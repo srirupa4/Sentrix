@@ -42,11 +42,12 @@ class N8NAutomationService:
             or incident.registered_camera_location
             or "Location not registered"
         )
-        latitude = getattr(camera, "latitude", None)
-        longitude = getattr(camera, "longitude", None)
-        if latitude is None:
+        location_verified = bool(camera and not getattr(camera, "is_demo", True))
+        latitude = getattr(camera, "latitude", None) if location_verified else None
+        longitude = getattr(camera, "longitude", None) if location_verified else None
+        if location_verified and latitude is None:
             latitude = incident.latitude
-        if longitude is None:
+        if location_verified and longitude is None:
             longitude = incident.longitude
 
         # This is an authenticated review-page URL, not a public media URL.
@@ -73,6 +74,8 @@ class N8NAutomationService:
             "camera_id": incident.camera_id,
             "camera_name": getattr(camera, "name", None),
             "camera_location": location,
+            "location_verified": location_verified,
+            "location_source": "registered_camera" if location_verified else "demo_or_unverified_camera",
             "latitude": latitude,
             "longitude": longitude,
             "event_start_seconds": incident.start_seconds,
